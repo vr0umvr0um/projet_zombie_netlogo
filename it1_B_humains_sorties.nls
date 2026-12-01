@@ -130,7 +130,9 @@ to decider-sortie
 
   if reserve >= s-min [ stop ]
 
+  ;; Un groupe compte pour une seule sortie dans le plafond.
   if not sortie-autorisee? origine [ stop ]
+
 
   ;; Cache des cases sans trajet rentable pour le tick en cours. Tant qu'aucun point n'est
   ;; rentable, chaque humain present refaisait le meme parcours en largeur a chaque tick. Le
