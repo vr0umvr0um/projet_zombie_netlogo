@@ -1,0 +1,41 @@
+<experiments><experiment name="cas-groupes" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1"><setup>
+clear-all
+set strategie "groupe fixe"
+set taille-groupe 3
+set s-min 80
+set capacite-transport 50
+set ticks-par-jour 24
+ask patches [ set type-patch "vide" set stock-point 0 set stock-reserve 0 ]
+ask patch 3 0 [ set type-patch "ravitaillement" set stock-point 200 set stock-max-point 200 ]
+create-colonies 1 [ setxy 0 0 set stock-colonie 70 ]
+let maison one-of colonies
+create-humains 5 [ initialiser-humain maison setxy 0 0 ]
+set nb-humains-initial 5
+reset-ticks
+ask min-one-of humains [who] [ decider-sortie-groupe ]
+if count humains with [groupe-id &gt;= 0] != 3 [ error "Le groupe doit contenir 3 humains" ]
+if not invariants-ok? [ error (word liste-invariants-violes) ]
+print "Formation et reservations : true"
+tick
+ask humains [ humain-agir ]
+if any? humains with [groupe-id &gt;= 0 and patch-here != patch 1 0] [ error "Plus ou moins d un pas dans le tick" ]
+print "Un seul pas commun par tick : true"
+ask min-one-of humains with [groupe-id &gt;= 0] [who] [ mourir "attaque" ]
+if not invariants-ok? [ error (word liste-invariants-violes) ]
+print "Mort d un membre et liberation de sa reservation : true"
+repeat 10 [ tick foreach sort humains with [groupe-id &gt;= 0] [ h -&gt; ask h [ deplacer-groupe ] ] ]
+if any? humains with [groupe-id &gt;= 0] [ error "Le groupe doit etre dissous" ]
+if nb-sorties-terminees != 2 or nb-sorties-deficitaires != 0 [ error "Bilan des survivants incorrect" ]
+if any? patches with [stock-reserve != 0] [ error "Reservation non liberee" ]
+if not invariants-ok? [ error (word liste-invariants-violes) ]
+print "Survivants : collecte, retour, bilan et dissolution : true"
+
+ask colonies [ set stock-colonie 70 ]
+ask patch 3 0 [ set stock-point 200 ]
+ask min-one-of humains [who] [ decider-sortie-groupe ]
+if count humains with [groupe-id &gt;= 0] != 3 [ error "Second groupe absent" ]
+ask humains with [groupe-id &gt;= 0] [ mourir "attaque" ]
+if any? patches with [stock-reserve != 0] [ error "Reservation apres disparition du groupe" ]
+if not invariants-ok? [ error (word liste-invariants-violes) ]
+print "Disparition de tout le groupe : reservations liberees et invariants vrais"
+</setup><go>stop</go><metrics><metric>count humains</metric></metrics><constants /></experiment></experiments>

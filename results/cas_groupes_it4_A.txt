@@ -1,0 +1,5 @@
+Formation et reservations : true
+Un seul pas commun par tick : true
+Mort d un membre et liberation de sa reservation : true
+Survivants : collecte, retour, bilan et dissolution : true
+Disparition de tout le groupe : reservations liberees et invariants vrais
