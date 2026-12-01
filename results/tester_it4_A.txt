@@ -1,0 +1,204 @@
+=== Test iteration 4 : strategies de groupe (nb-zombies = 20, nb-obstacles = 30) ===
+Ce test lance, pour chaque strategie ([individuelle groupe fixe groupe adaptatif]), 20 simulations de 720 ticks (graines 1 a 20, taille-groupe = 5), puis individuelle et groupe fixe avec taille-groupe = 1. Il verifie :
+  1. avec taille-groupe = 1, groupe fixe donne exactement les memes resultats que individuelle ;
+  2. des groupes se forment, se deplacent ensemble (meme case) et se defendent ensemble (scenario isole de defense collective) ;
+  3. invariants vrais a chaque tick pour les trois strategies (dont les contrats des groupes) ;
+  4. non-regression : sans zombie et en strategie individuelle, tester-it1 redonne results/reference_tester_it1.txt.
+Il affiche aussi les indicateurs de comparaison : morts, departs, sorties de groupe, retours infectes, nourriture par sortie.
+individuelle (taille 5) graine 1 | invariants true | humains 98 | morts attaque 0 famine 0 infection 3 | departs 22 (groupes 0) | retours infectes 3/22 | nourriture/sortie 33.5 | plus grand groupe 0
+individuelle (taille 5) graine 2 | invariants true | humains 96 | morts attaque 3 famine 0 infection 1 | departs 25 (groupes 0) | retours infectes 4/23 | nourriture/sortie 31.1 | plus grand groupe 0
+individuelle (taille 5) graine 3 | invariants true | humains 90 | morts attaque 5 famine 0 infection 3 | departs 29 (groupes 0) | retours infectes 6/24 | nourriture/sortie 29.9 | plus grand groupe 0
+individuelle (taille 5) graine 4 | invariants true | humains 95 | morts attaque 1 famine 0 infection 2 | departs 22 (groupes 0) | retours infectes 5/21 | nourriture/sortie 35.8 | plus grand groupe 0
+individuelle (taille 5) graine 5 | invariants true | humains 91 | morts attaque 6 famine 0 infection 1 | departs 28 (groupes 0) | retours infectes 6/22 | nourriture/sortie 34.4 | plus grand groupe 0
+individuelle (taille 5) graine 6 | invariants true | humains 88 | morts attaque 4 famine 0 infection 2 | departs 25 (groupes 0) | retours infectes 8/21 | nourriture/sortie 32.6 | plus grand groupe 0
+individuelle (taille 5) graine 7 | invariants true | humains 90 | morts attaque 2 famine 0 infection 1 | departs 24 (groupes 0) | retours infectes 8/22 | nourriture/sortie 34 | plus grand groupe 0
+individuelle (taille 5) graine 8 | invariants true | humains 66 | morts attaque 5 famine 20 infection 6 | departs 28 (groupes 0) | retours infectes 10/23 | nourriture/sortie 24.4 | plus grand groupe 0
+individuelle (taille 5) graine 9 | invariants true | humains 91 | morts attaque 3 famine 0 infection 2 | departs 25 (groupes 0) | retours infectes 7/22 | nourriture/sortie 33.8 | plus grand groupe 0
+individuelle (taille 5) graine 10 | invariants true | humains 92 | morts attaque 2 famine 0 infection 2 | departs 21 (groupes 0) | retours infectes 6/19 | nourriture/sortie 39 | plus grand groupe 0
+individuelle (taille 5) graine 11 | invariants true | humains 79 | morts attaque 8 famine 0 infection 5 | departs 40 (groupes 0) | retours infectes 13/32 | nourriture/sortie 21.9 | plus grand groupe 0
+individuelle (taille 5) graine 12 | invariants true | humains 92 | morts attaque 3 famine 0 infection 3 | departs 23 (groupes 0) | retours infectes 6/20 | nourriture/sortie 36.9 | plus grand groupe 0
+individuelle (taille 5) graine 13 | invariants true | humains 96 | morts attaque 0 famine 0 infection 1 | departs 21 (groupes 0) | retours infectes 8/21 | nourriture/sortie 35.5 | plus grand groupe 0
+individuelle (taille 5) graine 14 | invariants true | humains 83 | morts attaque 5 famine 0 infection 3 | departs 35 (groupes 0) | retours infectes 12/30 | nourriture/sortie 23.8 | plus grand groupe 0
+individuelle (taille 5) graine 15 | invariants true | humains 90 | morts attaque 3 famine 0 infection 2 | departs 23 (groupes 0) | retours infectes 7/21 | nourriture/sortie 34.9 | plus grand groupe 0
+individuelle (taille 5) graine 16 | invariants true | humains 96 | morts attaque 3 famine 0 infection 2 | departs 25 (groupes 0) | retours infectes 4/22 | nourriture/sortie 35.5 | plus grand groupe 0
+individuelle (taille 5) graine 17 | invariants true | humains 94 | morts attaque 1 famine 0 infection 0 | departs 20 (groupes 0) | retours infectes 5/19 | nourriture/sortie 38.3 | plus grand groupe 0
+individuelle (taille 5) graine 18 | invariants true | humains 84 | morts attaque 5 famine 0 infection 7 | departs 29 (groupes 0) | retours infectes 12/25 | nourriture/sortie 29.2 | plus grand groupe 0
+individuelle (taille 5) graine 19 | invariants true | humains 92 | morts attaque 1 famine 0 infection 2 | departs 21 (groupes 0) | retours infectes 9/20 | nourriture/sortie 35.3 | plus grand groupe 0
+individuelle (taille 5) graine 20 | invariants true | humains 92 | morts attaque 2 famine 0 infection 2 | departs 28 (groupes 0) | retours infectes 7/26 | nourriture/sortie 28.7 | plus grand groupe 0
+groupe fixe (taille 5) graine 1 | invariants true | humains 99 | morts attaque 0 famine 0 infection 1 | departs 65 (groupes 13) | retours infectes 3/65 | nourriture/sortie 12.4 | plus grand groupe 5
+groupe fixe (taille 5) graine 2 | invariants true | humains 91 | morts attaque 1 famine 7 infection 0 | departs 85 (groupes 17) | retours infectes 4/84 | nourriture/sortie 9 | plus grand groupe 5
+groupe fixe (taille 5) graine 3 | invariants true | humains 73 | morts attaque 2 famine 24 infection 0 | departs 40 (groupes 8) | retours infectes 1/38 | nourriture/sortie 15.7 | plus grand groupe 5
+groupe fixe (taille 5) graine 4 | invariants true | humains 97 | morts attaque 3 famine 0 infection 0 | departs 60 (groupes 12) | retours infectes 2/57 | nourriture/sortie 15.8 | plus grand groupe 5
+groupe fixe (taille 5) graine 5 | invariants true | humains 96 | morts attaque 1 famine 0 infection 0 | departs 65 (groupes 13) | retours infectes 3/64 | nourriture/sortie 13 | plus grand groupe 5
+groupe fixe (taille 5) graine 6 | invariants true | humains 83 | morts attaque 0 famine 14 infection 1 | departs 85 (groupes 17) | retours infectes 3/85 | nourriture/sortie 8.5 | plus grand groupe 5
+groupe fixe (taille 5) graine 7 | invariants true | humains 97 | morts attaque 1 famine 0 infection 0 | departs 65 (groupes 13) | retours infectes 2/64 | nourriture/sortie 12.2 | plus grand groupe 5
+groupe fixe (taille 5) graine 8 | invariants true | humains 55 | morts attaque 0 famine 45 infection 0 | departs 40 (groupes 8) | retours infectes 1/40 | nourriture/sortie 9 | plus grand groupe 5
+groupe fixe (taille 5) graine 9 | invariants true | humains 98 | morts attaque 0 famine 0 infection 0 | departs 65 (groupes 13) | retours infectes 3/65 | nourriture/sortie 12.2 | plus grand groupe 5
+groupe fixe (taille 5) graine 10 | invariants true | humains 97 | morts attaque 1 famine 0 infection 1 | departs 45 (groupes 9) | retours infectes 2/44 | nourriture/sortie 19.1 | plus grand groupe 5
+groupe fixe (taille 5) graine 11 | invariants true | humains 64 | morts attaque 0 famine 35 infection 1 | departs 35 (groupes 7) | retours infectes 1/35 | nourriture/sortie 11.4 | plus grand groupe 5
+groupe fixe (taille 5) graine 12 | invariants true | humains 98 | morts attaque 0 famine 0 infection 1 | departs 50 (groupes 10) | retours infectes 3/50 | nourriture/sortie 16.1 | plus grand groupe 5
+groupe fixe (taille 5) graine 13 | invariants true | humains 91 | morts attaque 0 famine 10 infection 0 | departs 45 (groupes 9) | retours infectes 0/45 | nourriture/sortie 15.6 | plus grand groupe 5
+groupe fixe (taille 5) graine 14 | invariants true | humains 30 | morts attaque 0 famine 70 infection 0 | departs 60 (groupes 12) | retours infectes 1/60 | nourriture/sortie 5.8 | plus grand groupe 5
+groupe fixe (taille 5) graine 15 | invariants true | humains 90 | morts attaque 0 famine 10 infection 0 | departs 70 (groupes 14) | retours infectes 1/70 | nourriture/sortie 10.4 | plus grand groupe 5
+groupe fixe (taille 5) graine 16 | invariants true | humains 87 | morts attaque 0 famine 13 infection 0 | departs 60 (groupes 12) | retours infectes 2/60 | nourriture/sortie 11.1 | plus grand groupe 5
+groupe fixe (taille 5) graine 17 | invariants true | humains 97 | morts attaque 1 famine 0 infection 1 | departs 55 (groupes 11) | retours infectes 2/54 | nourriture/sortie 16.8 | plus grand groupe 5
+groupe fixe (taille 5) graine 18 | invariants true | humains 76 | morts attaque 0 famine 21 infection 1 | departs 60 (groupes 12) | retours infectes 4/60 | nourriture/sortie 9.7 | plus grand groupe 5
+groupe fixe (taille 5) graine 19 | invariants true | humains 98 | morts attaque 0 famine 0 infection 1 | departs 55 (groupes 11) | retours infectes 3/55 | nourriture/sortie 15.2 | plus grand groupe 5
+groupe fixe (taille 5) graine 20 | invariants true | humains 75 | morts attaque 0 famine 25 infection 0 | departs 50 (groupes 10) | retours infectes 0/50 | nourriture/sortie 12.4 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 1 | invariants true | humains 99 | morts attaque 0 famine 0 infection 1 | departs 65 (groupes 13) | retours infectes 3/65 | nourriture/sortie 12.4 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 2 | invariants true | humains 91 | morts attaque 1 famine 7 infection 0 | departs 85 (groupes 17) | retours infectes 4/84 | nourriture/sortie 9 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 3 | invariants true | humains 73 | morts attaque 2 famine 24 infection 0 | departs 40 (groupes 8) | retours infectes 1/38 | nourriture/sortie 15.7 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 4 | invariants true | humains 97 | morts attaque 3 famine 0 infection 0 | departs 60 (groupes 12) | retours infectes 2/57 | nourriture/sortie 15.8 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 5 | invariants true | humains 96 | morts attaque 1 famine 0 infection 0 | departs 65 (groupes 13) | retours infectes 3/64 | nourriture/sortie 13 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 6 | invariants true | humains 83 | morts attaque 0 famine 14 infection 1 | departs 85 (groupes 17) | retours infectes 3/85 | nourriture/sortie 8.5 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 7 | invariants true | humains 97 | morts attaque 1 famine 0 infection 0 | departs 65 (groupes 13) | retours infectes 2/64 | nourriture/sortie 12.2 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 8 | invariants true | humains 55 | morts attaque 0 famine 45 infection 0 | departs 40 (groupes 8) | retours infectes 1/40 | nourriture/sortie 9 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 9 | invariants true | humains 98 | morts attaque 0 famine 0 infection 0 | departs 65 (groupes 13) | retours infectes 3/65 | nourriture/sortie 12.2 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 10 | invariants true | humains 97 | morts attaque 1 famine 0 infection 1 | departs 45 (groupes 9) | retours infectes 2/44 | nourriture/sortie 19.1 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 11 | invariants true | humains 64 | morts attaque 0 famine 35 infection 1 | departs 35 (groupes 7) | retours infectes 1/35 | nourriture/sortie 11.4 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 12 | invariants true | humains 98 | morts attaque 0 famine 0 infection 1 | departs 50 (groupes 10) | retours infectes 3/50 | nourriture/sortie 16.1 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 13 | invariants true | humains 91 | morts attaque 0 famine 10 infection 0 | departs 45 (groupes 9) | retours infectes 0/45 | nourriture/sortie 15.6 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 14 | invariants true | humains 30 | morts attaque 0 famine 70 infection 0 | departs 60 (groupes 12) | retours infectes 1/60 | nourriture/sortie 5.8 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 15 | invariants true | humains 90 | morts attaque 0 famine 10 infection 0 | departs 70 (groupes 14) | retours infectes 1/70 | nourriture/sortie 10.4 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 16 | invariants true | humains 87 | morts attaque 0 famine 13 infection 0 | departs 60 (groupes 12) | retours infectes 2/60 | nourriture/sortie 11.1 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 17 | invariants true | humains 97 | morts attaque 1 famine 0 infection 1 | departs 55 (groupes 11) | retours infectes 2/54 | nourriture/sortie 16.8 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 18 | invariants true | humains 76 | morts attaque 0 famine 21 infection 1 | departs 60 (groupes 12) | retours infectes 4/60 | nourriture/sortie 9.7 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 19 | invariants true | humains 98 | morts attaque 0 famine 0 infection 1 | departs 55 (groupes 11) | retours infectes 3/55 | nourriture/sortie 15.2 | plus grand groupe 5
+groupe adaptatif (taille 5) graine 20 | invariants true | humains 75 | morts attaque 0 famine 25 infection 0 | departs 50 (groupes 10) | retours infectes 0/50 | nourriture/sortie 12.4 | plus grand groupe 5
+individuelle (taille 1) graine 1 | invariants true | humains 98 | morts attaque 0 famine 0 infection 3 | departs 22 (groupes 0) | retours infectes 3/22 | nourriture/sortie 33.5 | plus grand groupe 0
+individuelle (taille 1) graine 2 | invariants true | humains 96 | morts attaque 3 famine 0 infection 1 | departs 25 (groupes 0) | retours infectes 4/23 | nourriture/sortie 31.1 | plus grand groupe 0
+individuelle (taille 1) graine 3 | invariants true | humains 90 | morts attaque 5 famine 0 infection 3 | departs 29 (groupes 0) | retours infectes 6/24 | nourriture/sortie 29.9 | plus grand groupe 0
+individuelle (taille 1) graine 4 | invariants true | humains 95 | morts attaque 1 famine 0 infection 2 | departs 22 (groupes 0) | retours infectes 5/21 | nourriture/sortie 35.8 | plus grand groupe 0
+individuelle (taille 1) graine 5 | invariants true | humains 91 | morts attaque 6 famine 0 infection 1 | departs 28 (groupes 0) | retours infectes 6/22 | nourriture/sortie 34.4 | plus grand groupe 0
+individuelle (taille 1) graine 6 | invariants true | humains 88 | morts attaque 4 famine 0 infection 2 | departs 25 (groupes 0) | retours infectes 8/21 | nourriture/sortie 32.6 | plus grand groupe 0
+individuelle (taille 1) graine 7 | invariants true | humains 90 | morts attaque 2 famine 0 infection 1 | departs 24 (groupes 0) | retours infectes 8/22 | nourriture/sortie 34 | plus grand groupe 0
+individuelle (taille 1) graine 8 | invariants true | humains 66 | morts attaque 5 famine 20 infection 6 | departs 28 (groupes 0) | retours infectes 10/23 | nourriture/sortie 24.4 | plus grand groupe 0
+individuelle (taille 1) graine 9 | invariants true | humains 91 | morts attaque 3 famine 0 infection 2 | departs 25 (groupes 0) | retours infectes 7/22 | nourriture/sortie 33.8 | plus grand groupe 0
+individuelle (taille 1) graine 10 | invariants true | humains 92 | morts attaque 2 famine 0 infection 2 | departs 21 (groupes 0) | retours infectes 6/19 | nourriture/sortie 39 | plus grand groupe 0
+individuelle (taille 1) graine 11 | invariants true | humains 79 | morts attaque 8 famine 0 infection 5 | departs 40 (groupes 0) | retours infectes 13/32 | nourriture/sortie 21.9 | plus grand groupe 0
+individuelle (taille 1) graine 12 | invariants true | humains 92 | morts attaque 3 famine 0 infection 3 | departs 23 (groupes 0) | retours infectes 6/20 | nourriture/sortie 36.9 | plus grand groupe 0
+individuelle (taille 1) graine 13 | invariants true | humains 96 | morts attaque 0 famine 0 infection 1 | departs 21 (groupes 0) | retours infectes 8/21 | nourriture/sortie 35.5 | plus grand groupe 0
+individuelle (taille 1) graine 14 | invariants true | humains 83 | morts attaque 5 famine 0 infection 3 | departs 35 (groupes 0) | retours infectes 12/30 | nourriture/sortie 23.8 | plus grand groupe 0
+individuelle (taille 1) graine 15 | invariants true | humains 90 | morts attaque 3 famine 0 infection 2 | departs 23 (groupes 0) | retours infectes 7/21 | nourriture/sortie 34.9 | plus grand groupe 0
+individuelle (taille 1) graine 16 | invariants true | humains 96 | morts attaque 3 famine 0 infection 2 | departs 25 (groupes 0) | retours infectes 4/22 | nourriture/sortie 35.5 | plus grand groupe 0
+individuelle (taille 1) graine 17 | invariants true | humains 94 | morts attaque 1 famine 0 infection 0 | departs 20 (groupes 0) | retours infectes 5/19 | nourriture/sortie 38.3 | plus grand groupe 0
+individuelle (taille 1) graine 18 | invariants true | humains 84 | morts attaque 5 famine 0 infection 7 | departs 29 (groupes 0) | retours infectes 12/25 | nourriture/sortie 29.2 | plus grand groupe 0
+individuelle (taille 1) graine 19 | invariants true | humains 92 | morts attaque 1 famine 0 infection 2 | departs 21 (groupes 0) | retours infectes 9/20 | nourriture/sortie 35.3 | plus grand groupe 0
+individuelle (taille 1) graine 20 | invariants true | humains 92 | morts attaque 2 famine 0 infection 2 | departs 28 (groupes 0) | retours infectes 7/26 | nourriture/sortie 28.7 | plus grand groupe 0
+groupe fixe (taille 1) graine 1 | invariants true | humains 98 | morts attaque 0 famine 0 infection 3 | departs 22 (groupes 0) | retours infectes 3/22 | nourriture/sortie 33.5 | plus grand groupe 0
+groupe fixe (taille 1) graine 2 | invariants true | humains 96 | morts attaque 3 famine 0 infection 1 | departs 25 (groupes 0) | retours infectes 4/23 | nourriture/sortie 31.1 | plus grand groupe 0
+groupe fixe (taille 1) graine 3 | invariants true | humains 90 | morts attaque 5 famine 0 infection 3 | departs 29 (groupes 0) | retours infectes 6/24 | nourriture/sortie 29.9 | plus grand groupe 0
+groupe fixe (taille 1) graine 4 | invariants true | humains 95 | morts attaque 1 famine 0 infection 2 | departs 22 (groupes 0) | retours infectes 5/21 | nourriture/sortie 35.8 | plus grand groupe 0
+groupe fixe (taille 1) graine 5 | invariants true | humains 91 | morts attaque 6 famine 0 infection 1 | departs 28 (groupes 0) | retours infectes 6/22 | nourriture/sortie 34.4 | plus grand groupe 0
+groupe fixe (taille 1) graine 6 | invariants true | humains 88 | morts attaque 4 famine 0 infection 2 | departs 25 (groupes 0) | retours infectes 8/21 | nourriture/sortie 32.6 | plus grand groupe 0
+groupe fixe (taille 1) graine 7 | invariants true | humains 90 | morts attaque 2 famine 0 infection 1 | departs 24 (groupes 0) | retours infectes 8/22 | nourriture/sortie 34 | plus grand groupe 0
+groupe fixe (taille 1) graine 8 | invariants true | humains 66 | morts attaque 5 famine 20 infection 6 | departs 28 (groupes 0) | retours infectes 10/23 | nourriture/sortie 24.4 | plus grand groupe 0
+groupe fixe (taille 1) graine 9 | invariants true | humains 91 | morts attaque 3 famine 0 infection 2 | departs 25 (groupes 0) | retours infectes 7/22 | nourriture/sortie 33.8 | plus grand groupe 0
+groupe fixe (taille 1) graine 10 | invariants true | humains 92 | morts attaque 2 famine 0 infection 2 | departs 21 (groupes 0) | retours infectes 6/19 | nourriture/sortie 39 | plus grand groupe 0
+groupe fixe (taille 1) graine 11 | invariants true | humains 79 | morts attaque 8 famine 0 infection 5 | departs 40 (groupes 0) | retours infectes 13/32 | nourriture/sortie 21.9 | plus grand groupe 0
+groupe fixe (taille 1) graine 12 | invariants true | humains 92 | morts attaque 3 famine 0 infection 3 | departs 23 (groupes 0) | retours infectes 6/20 | nourriture/sortie 36.9 | plus grand groupe 0
+groupe fixe (taille 1) graine 13 | invariants true | humains 96 | morts attaque 0 famine 0 infection 1 | departs 21 (groupes 0) | retours infectes 8/21 | nourriture/sortie 35.5 | plus grand groupe 0
+groupe fixe (taille 1) graine 14 | invariants true | humains 83 | morts attaque 5 famine 0 infection 3 | departs 35 (groupes 0) | retours infectes 12/30 | nourriture/sortie 23.8 | plus grand groupe 0
+groupe fixe (taille 1) graine 15 | invariants true | humains 90 | morts attaque 3 famine 0 infection 2 | departs 23 (groupes 0) | retours infectes 7/21 | nourriture/sortie 34.9 | plus grand groupe 0
+groupe fixe (taille 1) graine 16 | invariants true | humains 96 | morts attaque 3 famine 0 infection 2 | departs 25 (groupes 0) | retours infectes 4/22 | nourriture/sortie 35.5 | plus grand groupe 0
+groupe fixe (taille 1) graine 17 | invariants true | humains 94 | morts attaque 1 famine 0 infection 0 | departs 20 (groupes 0) | retours infectes 5/19 | nourriture/sortie 38.3 | plus grand groupe 0
+groupe fixe (taille 1) graine 18 | invariants true | humains 84 | morts attaque 5 famine 0 infection 7 | departs 29 (groupes 0) | retours infectes 12/25 | nourriture/sortie 29.2 | plus grand groupe 0
+groupe fixe (taille 1) graine 19 | invariants true | humains 92 | morts attaque 1 famine 0 infection 2 | departs 21 (groupes 0) | retours infectes 9/20 | nourriture/sortie 35.3 | plus grand groupe 0
+groupe fixe (taille 1) graine 20 | invariants true | humains 92 | morts attaque 2 famine 0 infection 2 | departs 28 (groupes 0) | retours infectes 7/26 | nourriture/sortie 28.7 | plus grand groupe 0
+Non-regression de l'iteration 1 (20 simulations sans zombie, strategie individuelle) ...
+--- Defense collective (scenario isole, 1000 attaques, proba-defense 0,3) ---
+formule 1 - (1 - p)^k : seul 0.3 (= p), groupe de 3 : 0.657
+humain seul : defenses 0.28 (attendu 0.3 +/- 0.05) : true
+groupe de 3 : defenses 0.646 (attendu 0.657 +/- 0.05) : true
+--- Comparaison des strategies (moyennes sur les graines) ---
+individuelle : humains 89.75, morts par attaque 3.1, famine 1, departs 25.7, sorties de groupe 0, retours infectes 7.3, nourriture par sortie 32.4, plus grand groupe 0
+groupe fixe : humains 84.6, morts par attaque 0.5, famine 13.7, departs 57.8, sorties de groupe 11.6, retours infectes 2.05, nourriture par sortie 12.6, plus grand groupe 5
+groupe adaptatif : humains 84.6, morts par attaque 0.5, famine 13.7, departs 57.8, sorties de groupe 11.6, retours infectes 2.05, nourriture par sortie 12.6, plus grand groupe 5
+--- Criteres de sortie ---
+1. taille-groupe = 1 : groupe fixe = individuelle sur 20 graines : true (20 simulations identiques)
+2. groupe fixe : groupes de plus d'un humain observes : true
+2. groupe adaptatif : groupes de plus d'un humain observes : true
+2. le groupe se deplace ensemble (invariant "groupe disperse") et se defend ensemble (scenario ci-dessus) : true
+3. invariants vrais a chaque tick pour les trois strategies (20 graines chacune) : true
+4. non-regression sans zombie (tester-it1 = results/reference_tester_it1.txt) : true (20 lignes identiques sur 20)
+=== Test iteration 3 : environnement / zombie (nb-zombies = 20, nb-obstacles = 30) ===
+Ce test lance 20 simulations de 720 ticks du modele complet (graines 1 a 20), avec les autres curseurs tels quels. Il verifie :
+  1. aucun zombie sur un obstacle ni hors de la carte, et tous les invariants vrais a chaque tick ;
+  2. moins de 5 % de zombies immobiles en moyenne (moins de 1 patch d'un meme point pendant 24 ticks, sans proie au contact) ;
+  3. aucune erreur d'execution ;
+  4. non-regression : sans zombie, tester-it1 redonne les 20 lignes de results/reference_tester_it1.txt.
+Non testes ici : 5. reglages des zombies (partie B) ; 6. tester-it2 (a relancer a part) ; courbes (it3-courbes, it3-densite).
+graine 1 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 98 | zombies fin 0
+graine 2 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 96 | zombies fin 2
+graine 3 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 90 | zombies fin 1
+graine 4 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 95 | zombies fin 1
+graine 5 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 91 | zombies fin 4
+graine 6 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 88 | zombies fin 5
+graine 7 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 90 | zombies fin 4
+graine 8 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 66 | zombies fin 2
+graine 9 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 91 | zombies fin 2
+graine 10 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 92 | zombies fin 4
+graine 11 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 79 | zombies fin 6
+graine 12 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 92 | zombies fin 1
+graine 13 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 96 | zombies fin 4
+graine 14 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 83 | zombies fin 6
+graine 15 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 90 | zombies fin 4
+graine 16 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 96 | zombies fin 2
+graine 17 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 94 | zombies fin 4
+graine 18 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 84 | zombies fin 4
+graine 19 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 92 | zombies fin 5
+graine 20 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 92 | zombies fin 3
+Non-regression de l'iteration 1 (20 simulations sans zombie) ...
+--- Criteres de sortie ---
+1. aucun zombie sur un obstacle ni hors carte, invariants vrais a chaque tick (20 graines) : true (zombies sur obstacle, max : 0)
+2. moins de 5 % de zombies immobiles (immobile = moins de 1 patch d'un meme point pendant 24 ticks, sans proie au contact), en moyenne sur les ticks et les graines : true (moyenne 0 %, pire graine 0 %, pire instant 0 %)
+3. 20 graines du modele complet sans erreur : vrai (le test est alle au bout)
+   indicateur d'immobilite verifie (zombie enferme par des obstacles : immobile apres 24 ticks ; zombie libre : jamais immobile) : true
+4. non-regression sans zombie (tester-it1 = results/reference_tester_it1.txt) : true (20 lignes identiques sur 20)
+5. vitesse, portee et duree de vie des zombies fixees et justifiees : a verifier (partie B).
+6. tester-it2 (sans obstacle) : a relancer a part, ses criteres doivent rester vrais.
+=== Test iteration 2 : humain / zombie ===
+Ce test verifie :
+  1. attaques isolees (1000 attaques par cas, un humain en sortie et un zombie seuls, graine 1) : sans defense, mort ni infection -> humain indemne ; defense 1 -> zombie toujours detruit ; infection 1 (sans defense ni mort) -> toujours infecte ; mort 1 -> humain toujours tue et le zombie se nourrit (son age recule de gain-attaque-zombie) ; defense 0,3, mort 0,2, infection 0,5 -> 0,3 / 0,14 / 0,28 +/- 0.05 ; humain a la colonie -> jamais attaque (la colonie protege ses habitants) ;
+  2. issue de l'infection (1000 infectes, graine 1) : rien avant delai-transformation ; tous meurent ou se transforment apres ; part de morts = proba-mort-infection +/- 0.05 ;
+  3. 20 simulations de 720 ticks (20 zombies, 0 obstacle, graines 1 a 20) avec invariants-ok? vrai a chaque tick, puis une simulation sans zombie : aucune infection ;
+  4. aucune erreur d'execution (un agent tue n'agit plus).
+Non teste ici : 5. courbes humains(t) et zombies(t) (experience it2-courbes et analyse/courbes_it2.py).
+--- Critere 1 : attaques isolees ---
+defense 0, mort 0, infection 0 -> indemnes : 1 (attendu 1) : true
+defense 1                      -> defenses : 1 (attendu 1), tues 0, infectes 0 : true
+defense 0, mort 0, infection 1 -> infectes : 1 (attendu 1) : true
+defense 0, mort 1              -> tues : 1 (attendu 1) : true
+  le zombie se nourrit : age 100 -> [52] (attendu 52, gain-attaque-zombie 48) : true
+defense 0.3, mort 0.2, infection 0.5 -> defenses 0.285 (attendu 0.3), tues 0.128 (attendu 0.14), infectes 0.288 (attendu 0.28), tolerance 0.05 : true
+humain a la colonie, defense 0, mort 1, infection 1 -> indemnes : 1 (attendu 1, la colonie protege) : true
+--- Critere 2 : issue de l'infection ---
+avant le delai : morts 0, transformations 0 (attendu 0 et 0) : true
+apres le delai : tous les infectes ont evolue : true
+part de morts 0.31 (attendu proba-mort-infection 0.3 +/- 0.05) : true
+--- Criteres 3 a 5 : simulations completes (nb-zombies = 20, nb-obstacles = 0) ---
+graine | invariants | pic zombies (tick) | humains fin | zombies fin | infections | transformations | morts infection | zombies detruits | morts attaque
+1 | true | 22 (391) | 94 | 2 | 5 | 3 | 2 | 1 | 1
+2 | true | 21 (130) | 91 | 2 | 8 | 3 | 4 | 3 | 3
+3 | true | 21 (250) | 90 | 7 | 10 | 7 | 1 | 3 | 4
+4 | true | 20 (1) | 72 | 3 | 9 | 4 | 2 | 7 | 5
+5 | true | 21 (130) | 96 | 2 | 4 | 3 | 1 | 3 | 1
+6 | true | 20 (1) | 99 | 1 | 1 | 1 | 0 | 1 | 1
+7 | true | 20 (1) | 83 | 7 | 12 | 8 | 3 | 11 | 6
+8 | true | 22 (378) | 87 | 6 | 13 | 8 | 2 | 8 | 3
+9 | true | 20 (1) | 87 | 1 | 11 | 1 | 5 | 7 | 7
+10 | true | 23 (275) | 90 | 5 | 10 | 8 | 2 | 3 | 0
+11 | true | 24 (465) | 79 | 6 | 16 | 9 | 2 | 5 | 10
+12 | true | 21 (132) | 91 | 3 | 9 | 5 | 2 | 4 | 2
+13 | true | 28 (462) | 83 | 5 | 16 | 10 | 2 | 4 | 6
+14 | true | 21 (420) | 88 | 3 | 11 | 5 | 4 | 3 | 4
+15 | true | 21 (134) | 94 | 1 | 5 | 2 | 2 | 1 | 3
+16 | true | 20 (1) | 77 | 9 | 20 | 12 | 3 | 12 | 8
+17 | true | 20 (1) | 93 | 0 | 6 | 2 | 2 | 5 | 4
+18 | true | 20 (1) | 75 | 0 | 7 | 2 | 1 | 4 | 4
+19 | true | 21 (255) | 95 | 3 | 6 | 5 | 1 | 3 | 0
+20 | true | 20 (1) | 92 | 3 | 9 | 4 | 3 | 3 | 2
+3. invariants vrais a chaque tick (20 graines) : true
+3. nb-zombies = 0 : infections 0, morts par attaque 0 (attendu 0 et 0) : true
+4. aucune erreur d'execution : vrai (le test est alle au bout)
+5. courbes : lancer l'experience BehaviorSpace it2-courbes, puis python analyse/courbes_it2.py.

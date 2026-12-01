@@ -16,7 +16,7 @@
 to detecter-et-defendre [ attaquant ]
   if attaquant != nobody [
     (ifelse
-      random-float 1 < proba-defense [
+      random-float 1 < proba-defense-effective [
         ask attaquant [ die ]
         set nb-zombies-detruits nb-zombies-detruits + 1
       ]

@@ -40,6 +40,7 @@ to liberer-reservation
     set reservation 0
     ;; le stock libre augmente : le cache de decider-sortie n'est plus a jour pour ce tick
     set tick-cases-sans-trajet -1
+    set tick-recherche-groupe -1  ;; it4_A : le stock libre peut permettre une sortie
   ]
 end
 
@@ -95,6 +96,7 @@ to initialiser-humain [ maison ]
   set chemin-aller []
   set groupe-id -1
   set reservation 0
+  set dernier-tick-groupe -1
   set shape "person"
   set color sky
   set size 1
@@ -106,6 +108,10 @@ end
 to humain-agir
   evoluer-infection
 
+  ;; Branchement it4_A : un membre ne bouge qu'une fois par tick.
+  if dernier-tick-groupe = ticks [ stop ]
+  if groupe-id >= 0 [ deplacer-groupe stop ]
+
   (ifelse
     mission = "colonie" [ decider-sortie ]
     mission = "aller"   [ aller-vers-point ]
@@ -114,21 +120,17 @@ end
 
 ;; Verifier si la colonie a besoin de nourriture et peut financer une sortie.
 to decider-sortie
+  ;; Taille 1 : garder exactement le trajet individuel, sans tirage en plus.
+  if strategie != "individuelle" and taille-groupe-voulue > 1 [
+    decider-sortie-groupe
+    stop
+  ]
   let origine colonie-origine
   let reserve [stock-colonie] of origine
 
   if reserve >= s-min [ stop ]
 
-  ;; Plafond de 1 sortie simultanee par colonie, confirme.
-  ;; C'est la valeur qui donne la meilleure survie. Cause des plafonds 2 et 4 mesuree : courses
-  ;; aux points (une course perdue = un mort en route), puis avance de nourriture perdue qui
-  ;; vide la colonie. A reexaminer a l'iteration 4 (groupes, departs simultanes).
-  let plafond-sorties 1
-  let sorties-en-cours count humains with [
-    colonie-origine = origine and
-    (mission = "aller" or mission = "retour")
-  ]
-  if sorties-en-cours >= plafond-sorties [ stop ]
+  if not sortie-autorisee? origine [ stop ]
 
   ;; Cache des cases sans trajet rentable pour le tick en cours. Tant qu'aucun point n'est
   ;; rentable, chaque humain present refaisait le meme parcours en largeur a chaque tick. Le

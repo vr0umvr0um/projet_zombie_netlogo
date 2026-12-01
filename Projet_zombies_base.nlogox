@@ -79,6 +79,7 @@ humains-own [
   cible-point              ;; patch de ravitaillement vise
   chemin-aller             ;; liste des patches parcourus, rejoue a l'envers au retour
   groupe-id                ;; -1 = seul ; sinon identifiant du groupe (strategies de groupe)
+  dernier-tick-groupe       ;; it4_A : un seul deplacement commun par tick
   reservation              ;; quantite reservee sur cible-point pendant l'aller (it1_B), 0 sinon
   mission-precedente       ;; mission au tick precedent, 0 avant la premiere mesure (it4_C, indicateurs)
 ]

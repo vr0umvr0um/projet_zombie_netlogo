@@ -1,0 +1,1 @@
+<experiments><experiment name="verification" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1"><setup>tester-it4 tester-it3 tester-it2</setup><go>stop</go><metrics><metric>count humains</metric></metrics><constants /></experiment></experiments>
