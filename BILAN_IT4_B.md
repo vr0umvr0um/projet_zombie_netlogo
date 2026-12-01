@@ -29,14 +29,40 @@ La compilation a reussi. Test it1 et Test it2 ont ete executes par Amandine dans
 - Test it2 passe les scenarios d'attaque et d'infection, les invariants sur 20 graines et le cas sans zombie. Aucune erreur d'execution.
 - L'identite exacte des chiffres de Test it2 avec la version de depart d'iteration4 reste a verifier a reglages identiques. Les anciens chiffres transmis differaient et ne constituent pas une comparaison controlee de cette modification.
 
-## Contrat pour l'assemblage
+## Integration et Test it4
 
-La partie A gere la formation, le deplacement, la collecte et la dissolution du groupe. En strategie "groupe adaptatif", sa procedure taille-groupe-voulue doit utiliser taille-groupe-adaptative colonie-origine.
+Apres recuperation de la partie A de Soumia par rebase, son branchement est conserve : les groupes de taille 1 suivent le comportement individuel. taille-groupe-voulue appelle taille-groupe-adaptative colonie-origine en strategie adaptative. La defense utilise proba-defense-effective.
 
-Les branchements de formation et de deplacement propres a la partie A restent a terminer par leur responsable. Le fichier principal et les fichiers A et C ne sont pas modifies dans cette livraison.
+Test it4 execute dans NetLogo termine avec tous ses criteres vrais :
+- groupe fixe de taille 1 identique a la strategie individuelle sur 20 graines ;
+- groupes de plusieurs humains observes pour les strategies fixe et adaptative ;
+- deplacement commun et scenario de defense collective verifies ;
+- invariants vrais a chaque tick pour les trois strategies sur 20 graines chacune ;
+- reference sans zombie respectee, 20 lignes identiques sur 20.
 
-## Validation encore attendue
+Sur ces 20 graines, les moyennes d'humains survivants sont 89,75 en individuelle, 84,60 en groupe fixe et 90,75 en groupe adaptatif. Ce test verifie le fonctionnement ; ces moyennes seules ne demontrent pas une superiorite de la strategie adaptative.
 
-La regle de taille est une proposition testee sur des cas manuels. Les experiences completes sur 100 graines par variante et la justification du choix final restent a faire quand la mecanique de groupe sera disponible dans la version assemblee. Tester-it4 devra alors verifier le fonctionnement collectif et les invariants.
+## Comparaison des variantes adaptatives
 
-Les tests manuels ne mesurent pas encore l'effet de cette strategie sur les survivants, les ressources ou les retours infectes.
+Experience it4-B-variantes, 100 simulations par plafond (3 et 5), 720 ticks, graines 1 a 100 reutilisees pour chaque variante. La regle reste 1 + le nombre de zombies reperes, limitee par le plafond et les humains disponibles. Les deux variantes modifient seulement ce plafond. Configuration de reference : 100 humains, 20 zombies, 4 colonies, 30 obstacles, rayon de reperage egal a portee-detection (3).
+
+Resultats conserves dans results/it4_B_variantes.csv. L'export transmis pour analyse est au format Spreadsheet de BehaviorSpace.
+
+| Mesure moyenne | Plafond 3 | Plafond 5 |
+|---|---:|---:|
+| Humains vivants a 720 ticks | 92,26 | 92,42 |
+| Morts par attaque | 1,96 | 1,89 |
+| Morts de famine | 1,15 | 1,02 |
+| Retours infectes | 5,69 | 5,75 |
+| Nourriture nette par humain revenu | 32,27 | 31,93 |
+| Departs de groupes | 4,78 | 4,73 |
+
+Les 200 simulations atteignent 720 ticks avec invariants vrais. Aucune extinction humaine dans les deux series.
+
+## Choix et limites
+
+Le plafond 5 est conserve comme valeur proposee, deja utilisee dans les tests. L'ecart moyen de 0,16 humain entre les plafonds ne demontre pas un avantage etabli ; les essais ne permettent pas de departager clairement les deux variantes.
+
+La regle s'adapte au danger mesure autour de la colonie au moment du depart. Elle ne mesure pas directement le danger sur tout le trajet. Le rayon 3 est repris de portee-detection et n'a pas fait l'objet d'un balayage dans cette partie.
+
+La formation, le trajet et la collecte sont ceux de la partie A ; la defense et les indicateurs sont ceux de la partie C. Les essais verifies portent sur la version assemblee utilisee pendant ces tests.
