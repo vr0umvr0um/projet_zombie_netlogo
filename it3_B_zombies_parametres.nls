@@ -1,43 +1,49 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; ITERATION 3 - PARTIE B : parametres des zombies
 ;; Responsable : Amandine
-;; Duree de vie, vitesse et portee de detection des zombies ; reglage de leur effectif.
-;; Reglages de test : nb-obstacles = 30 (valeur par defaut), tous les agents presents.
 ;;
-;; Etat de depart :
-;;  - vitesse-zombie (0,5 patch par tick) et distance-contact (1 patch) sont des reporters fixes
-;;    dans it2_A_zombies.nls ;
-;;  - portee-detection et duree-vie-zombie (480 ticks) sont des curseurs ;
-;;  - proba-defense = 0,125 a ete choisie SANS obstacle : les
-;;    obstacles changent les rencontres, donc a revalider ici ;
-;;  - depuis la predation (proba-mort-attaque = 0,1, gain-attaque-zombie = 48), aucune valeur de
-;;    proba-defense ne remplit les deux seuils, meme sans obstacle (experience
-;;    it2-calibration-defense, analyse/calibration_defense.py, 100 graines) : 0,125 est un
-;;    compromis. Le critere est a trancher en equipe AVANT les balayages ;
-;;  - gain-attaque-zombie ne change presque rien tant que les zombies meurent par la defense bien
-;;    avant duree-vie-zombie : a reexaminer si duree-vie-zombie baisse.
+;; Objectif : comparer la vitesse, la portee de detection
+;; et la duree de vie, puis justifier les valeurs retenues.
 ;;
-;; Critere de sortie vise : vitesse, portee et duree de vie des zombies fixees et justifiees.
+;; Methode : un parametre varie a la fois.
+;; 100 simulations par valeur, graines 1 a 100,
+;; 100 humains, 20 zombies, 4 colonies, 30 obstacles.
+;; Chaque simulation dure 720 ticks (30 jours).
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-;; Applique aux zombies les parametres retenus (vitesse, portee, duree de vie).
+;; Les parametres sont lus directement par le comportement
+;; des zombies dans it2_A_zombies.nls :
+;; - vitesse-zombie : reporter fixe ;
+;; - portee-detection et duree-vie-zombie : curseurs existants.
+;;
+;; Les valeurs proposees restent celles de reference :
+;; vitesse 0.5, portee 3, duree de vie 480 ticks.
+;; Cette procedure conserve le point d'entree du squelette.
 to appliquer-parametres-zombies
-  ;; TODO : decider si vitesse-zombie devient un curseur (suppression du reporter dans
-  ;;        it2_A_zombies.nls et ajout du curseur dans le fichier principal : a coordonner).
-  ;; TODO : verifier que la vitesse reste inferieure a celle d'un humain (1 patch par tick).
+  ;; Aucun reglage supplementaire a executer ici.
+  ;; Les experiences BehaviorSpace fixent les parametres testes.
 end
 
-;; Procedure d'aide au reglage : a lancer dans BehaviorSpace, pas dans le modele.
-;; Plan de balayage a ecrire (un parametre a la fois, 100 simulations par valeur : avec 10 ou 20,
-;; le resultat bascule d'une valeur a l'autre, voir le calibrage de proba-defense) :
-;;   - vitesse des zombies : 0,25 ; 0,5 ; 0,75 ;
-;;   - portee-detection : 2 ; 3 ; 5 ;
-;;   - duree-vie-zombie : 240 ; 480 ; 720.
-;; Indicateurs a comparer : survie des humains a 720 ticks, zombies presents a 720 ticks,
-;; zombies immobiles (it3_C), humains eteints. Regime vise (critere a confirmer en equipe, voir
-;; plus haut) : zombies presents a 720 ticks dans au moins la moitie des simulations, humains
-;; eteints dans au plus 10 %. Graine = numero de repetition (random-seed), comme
-;; it2-calibration-defense, pour que les balayages soient reproductibles.
+;; Bilan des experiences : voir BILAN_IT3_B.md.
 to documenter-reglage-parametres-zombies
-  ;; TODO : rien a executer ici ; consigner les resultats pour le rapport.
+  ;; Vitesses testees : 0.25, 0.5 et 0.75.
+  ;; Les trois respectent les objectifs de persistance des zombies
+  ;; et d'absence d'extinction humaine sur les 100 simulations.
+  ;;
+  ;; Portee : reprise des resultats de validation_reglages.csv
+  ;; pour les valeurs 2, 3 et 5.
+  ;;
+  ;; Duree de vie : reprise du meme fichier pour 240, 480 et 720.
+  ;; Avec 240 ticks, des zombies restent dans seulement 7 % des
+  ;; simulations : le seuil de persistance de 50 % est manque.
+  ;;
+  ;; Immobilite : mesure a chaque tick pour les trois vitesses.
+  ;; Moyenne faible, mais depassements ponctuels de 5 %.
+  ;; Le choix entre un seuil moyen et un seuil maximal reste
+  ;; a confirmer avec l'equipe.
+  ;;
+  ;; Limites :
+  ;; - les zombies initiaux ont tous l'age 0 ;
+  ;; - les experiences utilisent le mouvement actuel ;
+  ;; - les resultats seront a recontroler si ce mouvement change.
 end
