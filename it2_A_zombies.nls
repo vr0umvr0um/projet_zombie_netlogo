@@ -87,11 +87,17 @@ to zombie-se-nourrir
   set age-zombie max (list 0 (age-zombie - gain-attaque-zombie))
 end
 
-;; Avance d'un pas si la case devant est franchissable, sinon demi-tour approximatif
+;; Meme vitesse et memes proies ; seul le passage autour des obstacles change (it3_A).
 to avancer-zombie
-  ifelse case-franchissable? patch-ahead vitesse-zombie
-    [ fd vitesse-zombie ]
-    [ rt 150 + random 60 ]
+  ifelse zombie-bloque? [
+    degager-zombie-bloque
+  ] [
+    ifelse case-franchissable? patch-ahead vitesse-zombie [
+      fd vitesse-zombie
+    ] [
+      contourner-obstacle
+    ]
+  ]
 end
 
 ;; Parametres fixes du zombie, regroupes ici pour etre modifies (ou mis en slider) au meme endroit

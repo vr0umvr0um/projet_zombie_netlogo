@@ -1,0 +1,84 @@
+Obstacle simple : true (un seul pas, vitesse conservee)
+Quatre bords : true (avance sans sortir)
+Enceinte fermee : true (aucune traversee de mur)
+=== Test iteration 3 : environnement / zombie (nb-zombies = 20, nb-obstacles = 30) ===
+Ce test lance 20 simulations de 720 ticks du modele complet (graines 1 a 20), avec les autres curseurs tels quels. Il verifie :
+  1. aucun zombie sur un obstacle ni hors de la carte, et tous les invariants vrais a chaque tick ;
+  2. moins de 5 % de zombies immobiles en moyenne (moins de 1 patch d'un meme point pendant 24 ticks, sans proie au contact) ;
+  3. aucune erreur d'execution ;
+  4. non-regression : sans zombie, tester-it1 redonne les 20 lignes de results/reference_tester_it1.txt.
+Non testes ici : 5. reglages des zombies (partie B) ; 6. tester-it2 (a relancer a part) ; courbes (it3-courbes, it3-densite).
+graine 1 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 98 | zombies fin 0
+graine 2 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 96 | zombies fin 2
+graine 3 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 90 | zombies fin 1
+graine 4 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 95 | zombies fin 1
+graine 5 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 91 | zombies fin 4
+graine 6 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 88 | zombies fin 5
+graine 7 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 90 | zombies fin 4
+graine 8 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 66 | zombies fin 2
+graine 9 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 91 | zombies fin 2
+graine 10 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 92 | zombies fin 4
+graine 11 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 79 | zombies fin 6
+graine 12 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 92 | zombies fin 1
+graine 13 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 96 | zombies fin 4
+graine 14 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 83 | zombies fin 6
+graine 15 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 90 | zombies fin 4
+graine 16 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 96 | zombies fin 2
+graine 17 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 94 | zombies fin 4
+graine 18 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 84 | zombies fin 4
+graine 19 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 92 | zombies fin 5
+graine 20 | invariants true | immobiles 0 % en moyenne, 0 % au pire instant | zombies sur obstacle (max) 0 | humains fin 92 | zombies fin 3
+Non-regression de l'iteration 1 (20 simulations sans zombie) ...
+--- Criteres de sortie ---
+1. aucun zombie sur un obstacle ni hors carte, invariants vrais a chaque tick (20 graines) : true (zombies sur obstacle, max : 0)
+2. moins de 5 % de zombies immobiles (immobile = moins de 1 patch d'un meme point pendant 24 ticks, sans proie au contact), en moyenne sur les ticks et les graines : true (moyenne 0 %, pire graine 0 %, pire instant 0 %)
+3. 20 graines du modele complet sans erreur : vrai (le test est alle au bout)
+   indicateur d'immobilite verifie (zombie enferme par des obstacles : immobile apres 24 ticks ; zombie libre : jamais immobile) : true
+4. non-regression sans zombie (tester-it1 = results/reference_tester_it1.txt) : true (20 lignes identiques sur 20)
+5. vitesse, portee et duree de vie des zombies fixees et justifiees : a verifier (partie B).
+6. tester-it2 (sans obstacle) : a relancer a part, ses criteres doivent rester vrais.
+=== Test iteration 2 : humain / zombie ===
+Ce test verifie :
+  1. attaques isolees (1000 attaques par cas, un humain en sortie et un zombie seuls, graine 1) : sans defense, mort ni infection -> humain indemne ; defense 1 -> zombie toujours detruit ; infection 1 (sans defense ni mort) -> toujours infecte ; mort 1 -> humain toujours tue et le zombie se nourrit (son age recule de gain-attaque-zombie) ; defense 0,3, mort 0,2, infection 0,5 -> 0,3 / 0,14 / 0,28 +/- 0.05 ; humain a la colonie -> jamais attaque (la colonie protege ses habitants) ;
+  2. issue de l'infection (1000 infectes, graine 1) : rien avant delai-transformation ; tous meurent ou se transforment apres ; part de morts = proba-mort-infection +/- 0.05 ;
+  3. 20 simulations de 720 ticks (20 zombies, 0 obstacle, graines 1 a 20) avec invariants-ok? vrai a chaque tick, puis une simulation sans zombie : aucune infection ;
+  4. aucune erreur d'execution (un agent tue n'agit plus).
+Non teste ici : 5. courbes humains(t) et zombies(t) (experience it2-courbes et analyse/courbes_it2.py).
+--- Critere 1 : attaques isolees ---
+defense 0, mort 0, infection 0 -> indemnes : 1 (attendu 1) : true
+defense 1                      -> defenses : 1 (attendu 1), tues 0, infectes 0 : true
+defense 0, mort 0, infection 1 -> infectes : 1 (attendu 1) : true
+defense 0, mort 1              -> tues : 1 (attendu 1) : true
+  le zombie se nourrit : age 100 -> [52] (attendu 52, gain-attaque-zombie 48) : true
+defense 0.3, mort 0.2, infection 0.5 -> defenses 0.285 (attendu 0.3), tues 0.128 (attendu 0.14), infectes 0.288 (attendu 0.28), tolerance 0.05 : true
+humain a la colonie, defense 0, mort 1, infection 1 -> indemnes : 1 (attendu 1, la colonie protege) : true
+--- Critere 2 : issue de l'infection ---
+avant le delai : morts 0, transformations 0 (attendu 0 et 0) : true
+apres le delai : tous les infectes ont evolue : true
+part de morts 0.31 (attendu proba-mort-infection 0.3 +/- 0.05) : true
+--- Criteres 3 a 5 : simulations completes (nb-zombies = 20, nb-obstacles = 0) ---
+graine | invariants | pic zombies (tick) | humains fin | zombies fin | infections | transformations | morts infection | zombies detruits | morts attaque
+1 | true | 22 (391) | 94 | 2 | 5 | 3 | 2 | 1 | 1
+2 | true | 21 (130) | 91 | 2 | 8 | 3 | 4 | 3 | 3
+3 | true | 21 (250) | 90 | 7 | 10 | 7 | 1 | 3 | 4
+4 | true | 20 (1) | 72 | 3 | 9 | 4 | 2 | 7 | 5
+5 | true | 21 (130) | 96 | 2 | 4 | 3 | 1 | 3 | 1
+6 | true | 20 (1) | 99 | 1 | 1 | 1 | 0 | 1 | 1
+7 | true | 20 (1) | 83 | 7 | 12 | 8 | 3 | 11 | 6
+8 | true | 22 (378) | 87 | 6 | 13 | 8 | 2 | 8 | 3
+9 | true | 20 (1) | 87 | 1 | 11 | 1 | 5 | 7 | 7
+10 | true | 23 (275) | 90 | 5 | 10 | 8 | 2 | 3 | 0
+11 | true | 24 (465) | 79 | 6 | 16 | 9 | 2 | 5 | 10
+12 | true | 21 (132) | 91 | 3 | 9 | 5 | 2 | 4 | 2
+13 | true | 28 (462) | 83 | 5 | 16 | 10 | 2 | 4 | 6
+14 | true | 21 (420) | 88 | 3 | 11 | 5 | 4 | 3 | 4
+15 | true | 21 (134) | 94 | 1 | 5 | 2 | 2 | 1 | 3
+16 | true | 20 (1) | 77 | 9 | 20 | 12 | 3 | 12 | 8
+17 | true | 20 (1) | 93 | 0 | 6 | 2 | 2 | 5 | 4
+18 | true | 20 (1) | 75 | 0 | 7 | 2 | 1 | 4 | 4
+19 | true | 21 (255) | 95 | 3 | 6 | 5 | 1 | 3 | 0
+20 | true | 20 (1) | 92 | 3 | 9 | 4 | 3 | 3 | 2
+3. invariants vrais a chaque tick (20 graines) : true
+3. nb-zombies = 0 : infections 0, morts par attaque 0 (attendu 0 et 0) : true
+4. aucune erreur d'execution : vrai (le test est alle au bout)
+5. courbes : lancer l'experience BehaviorSpace it2-courbes, puis python analyse/courbes_it2.py.
