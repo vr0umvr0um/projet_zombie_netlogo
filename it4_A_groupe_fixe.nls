@@ -35,11 +35,25 @@ to decider-sortie-groupe
     set echecs-recherche-groupe []
     set tick-recherche-groupe ticks
   ]
-  let recherche (list patch-here effectif [stock-colonie] of maison)
-  if member? recherche echecs-recherche-groupe [ stop ]
-  let trajet chemin-pour-groupe effectif
+
+  ;; Correction d'harmonisation (Vanessa, validee en equipe) : le groupe est reduit au nombre de
+  ;; membres que la colonie peut nourrir pour le trajet (et que le point peut servir de facon
+  ;; rentable). Avant, un groupe trop cher attendait : plus personne ne sortait et la colonie
+  ;; mourait de faim (39 simulations sur 100 avec au moins 20 morts de famine, taille 5).
+  ;; On essaie l'effectif voulu, puis un de moins, jusqu'a 2 ; aucun tirage aleatoire ici.
+  let trajet []
+  while [ effectif >= 2 and empty? trajet ] [
+    let recherche (list patch-here effectif [stock-colonie] of maison)
+    if not member? recherche echecs-recherche-groupe [
+      set trajet chemin-pour-groupe effectif
+      if empty? trajet [ set echecs-recherche-groupe lput recherche echecs-recherche-groupe ]
+    ]
+    if empty? trajet [ set effectif effectif - 1 ]
+  ]
+  ;; Meme deux membres ne peuvent pas partir (ou un seul est disponible) : sortie individuelle,
+  ;; avec exactement la regle de la strategie individuelle (it1_B).
   if empty? trajet [
-    set echecs-recherche-groupe lput recherche echecs-recherche-groupe
+    decider-sortie-individuelle
     stop
   ]
   let point last trajet

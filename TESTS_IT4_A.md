@@ -10,8 +10,9 @@ l'effectif demandé (ou pour les habitants disponibles s'ils sont moins nombreux
 Chaque membre doit pouvoir collecter plus que deux fois le nombre de pas ; le stock libre,
 la capacité individuelle et les provisions avancées par la colonie sont tous pris en compte.
 Les unités réservées sont arrondies à l'entier inférieur pour un partage égal simple.
-On ne réduit pas la taille pour financer une sortie : si l'effectif retenu ne peut pas partir,
-il attend. C'est un choix à discuter lors de l'harmonisation.
+Si la colonie ne peut pas nourrir tout l'effectif, le groupe est réduit au nombre de membres
+qu'elle peut nourrir (voir « Correction d'harmonisation » plus bas). Si même deux membres ne
+peuvent pas partir, la sortie se fait seule, avec la règle de la stratégie individuelle.
 
 Les membres sont tirés au hasard, reçoivent le même identifiant et le même chemin, puis sont
 réunis sur une case de départ commune. Ce rassemblement ne coûte pas de tick de marche :
@@ -81,3 +82,40 @@ netlogo-headless --model Projet_zombies_base.nlogox --setup-file tests/it4_A_ver
 
 Dans l'interface : sélectionner « groupe fixe », taille 5, puis Initialisation et Simulation.
 Le bouton Test it4 vérifie le contrat de C. Les tests effacent la simulation en cours.
+
+## Correction d'harmonisation (Vanessa, 2 décembre 2026)
+
+**Problème.** Dans la version d'origine, un groupe trop cher pour la colonie attendait. Quand le stock baissait, plus personne ne sortait et la colonie mourait de faim. Sur 100 graines (expérience `it4-comparaison`, taille 5), 39 simulations comptaient au moins 20 morts de famine, contre 5 en stratégie individuelle.
+
+**Correction.**
+- `decider-sortie-groupe` essaie l'effectif voulu, puis un de moins, jusqu'à 2. Un effectif est retenu si la colonie peut nourrir tous ses membres et si le point reste rentable pour chacun. Le cache des recherches impossibles s'applique à chaque effectif.
+- Si aucun groupe d'au moins deux membres ne peut partir, ou si un seul habitant est disponible, l'humain fait une sortie individuelle.
+- Pour ce repli, le corps de `decider-sortie` (`it1_B`) devient la procédure `decider-sortie-individuelle`, sans aucun changement de son contenu.
+- Aucun tirage aléatoire n'est ajouté.
+
+**Vérifications.**
+- `tests/it4_A_cas_groupes.xml` : deux cas ajoutés, vrais.
+  - Stock de 10 pour des rations de 4 : groupe réduit à 2 membres, 8 unités prélevées.
+  - Stock de 5 : aucun groupe, une sortie individuelle part.
+- `tester-it1` à `tester-it4` : tous les critères restent vrais.
+  - La stratégie individuelle et `taille-groupe = 1` donnent les mêmes résultats.
+  - `tester-it2` et `tester-it3` donnent une sortie identique à celle d'avant la correction.
+
+**Effet sur 100 graines (`it4-comparaison`, 20 zombies, 30 obstacles, taille 5).**
+
+| Groupe fixe | Avant | Après |
+|---|---:|---:|
+| Survivants | 85,9 % | 88,3 % |
+| Morts de famine (moyenne) | 12,3 | 8,7 |
+| Simulations avec au moins 20 morts de famine | 39 | 25 |
+| Écart apparié à l'individuelle | −2,3 ± 2,6 pts | +0,1 ± 2,4 pts |
+
+Le groupe adaptatif change peu : 92,3 % de survivants, soit +4,1 ± 1,9 points par rapport à l'individuelle.
+
+**À vérifier par Soumia.**
+- [ ] La règle de réduction te convient : du plus grand effectif au plus petit, repli individuel en dessous de 2.
+- [ ] Le résultat est cohérent avec tes cas ciblés.
+
+**Point encore ouvert.** La famine du groupe fixe reste plus fréquente qu'en stratégie individuelle : 25 simulations sur 100 contre 5. La nourriture nette par humain parti reste faible : 12 contre 33. Une hypothèse, **non vérifiée**, est que cinq membres se partagent le stock d'un même point, que chacun en rapporte peu et que les points s'épuisent plus vite. C'est à mesurer avant de conclure sur la stratégie.
+
+**À noter pour les tests.** Lancé sans interface, une erreur dans le `setup` d'une expérience BehaviorSpace n'affiche rien : le test s'arrête sans message. Il faut donc vérifier que la dernière ligne attendue s'affiche bien (ici « Stock pour un seul membre : sortie individuelle : true »).
