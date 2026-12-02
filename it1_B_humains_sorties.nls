@@ -49,6 +49,19 @@ to-report sortie-rentable? [ point nb-pas ]
   report quantite-collectable point > 2 * nb-pas
 end
 
+;; VIVRES A LAISSER (harmonisation de l'iteration 4, Vanessa) : un depart, seul ou en groupe, ne
+;; doit pas laisser a la colonie moins d'une journee de consommation pour les habitants qui restent.
+;; Sinon, au repas suivant (evenements-journaliers, it1_A), tous ceux qui ne peuvent pas manger
+;; meurent avant le retour des partants. Mesure : en groupe fixe de 5, 100 % des morts de famine
+;; avaient lieu pendant qu'un groupe de la colonie etait dehors ; avec cette regle, 25 simulations
+;; sur 100 avec au moins 20 morts de famine tombent a 0 (une seule restante). Un depart individuel
+;; la viole rarement : en strategie individuelle, 4 graines sur 100 changent (88,15 -> 88,02 humains
+;; en moyenne, famine 1,74 -> 1,94) ; la regle est gardee pour que tous les departs suivent la meme.
+to-report vivres-a-laisser [ c nb-partants ]
+  let presents count humains with [ colonie-origine = c and mission = "colonie" ]
+  report consommation-jour * max (list 0 (presents - nb-partants))
+end
+
 ;; Repartir les humains entre les colonies et initialiser leurs variables.
 to setup-humains
   let nombre-colonies count colonies
@@ -161,7 +174,7 @@ to decider-sortie-individuelle
   ;; La liste inclut la case de depart : longueur = nombre de pas + 1.
   ;; Cette ration laisse une unite a l'arrivee. Regle a confirmer avec A.
   let ration-depart length trajet
-  if ration-depart > reserve or ration-depart > capacite-transport [
+  if ration-depart + vivres-a-laisser origine 1 > reserve or ration-depart > capacite-transport [
     stop
   ]
 

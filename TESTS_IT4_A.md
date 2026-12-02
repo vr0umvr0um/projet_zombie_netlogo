@@ -116,6 +116,10 @@ Le groupe adaptatif change peu : 92,3 % de survivants, soit +4,1 ± 1,9 points p
 - [ ] La règle de réduction te convient : du plus grand effectif au plus petit, repli individuel en dessous de 2.
 - [ ] Le résultat est cohérent avec tes cas ciblés.
 
-**Point encore ouvert.** La famine du groupe fixe reste plus fréquente qu'en stratégie individuelle : 25 simulations sur 100 contre 5. La nourriture nette par humain parti reste faible : 12 contre 33. Une hypothèse, **non vérifiée**, est que cinq membres se partagent le stock d'un même point, que chacun en rapporte peu et que les points s'épuisent plus vite. C'est à mesurer avant de conclure sur la stratégie.
+**Suite (même jour) : famine expliquée.** La famine restante ne venait pas du partage du point mais du départ : un groupe de 5 laissait parfois moins d'une journée de vivres, et ceux restés à la colonie mouraient au repas suivant. Correction : `vivres-a-laisser` (`it1_B`), utilisée par `chemin-pour-groupe` (budget du groupe) et par la sortie individuelle. Groupe fixe de 5 sur 100 graines : 96,6 % de survivants, 0,2 mort de famine, 1 effondrement sur 100. Détail de la mesure dans `REPARTITION_IT4.md`.
+
+Cas ajouté dans `tests/it4_A_cas_groupes.xml` : 40 habitants, stock 13 → personne ne part ; stock 14 → une sortie individuelle part.
+
+- [ ] À vérifier par Soumia : le budget du groupe (`budget` dans `chemin-pour-groupe`) et la clé du cache, qui inclut maintenant les vivres à laisser.
 
 **À noter pour les tests.** Lancé sans interface, une erreur dans le `setup` d'une expérience BehaviorSpace n'affiche rien : le test s'arrête sans message. Il faut donc vérifier que la dernière ligne attendue s'affiche bien (ici « Stock pour un seul membre : sortie individuelle : true »).
