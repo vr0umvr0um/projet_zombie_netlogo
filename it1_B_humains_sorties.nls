@@ -125,6 +125,12 @@ to decider-sortie
     decider-sortie-groupe
     stop
   ]
+  decider-sortie-individuelle
+end
+
+;; Sortie d'un humain seul. Aussi le repli d'un groupe que la colonie ne peut pas nourrir, meme
+;; reduit a deux membres (decider-sortie-groupe, it4_A).
+to decider-sortie-individuelle
   let origine colonie-origine
   let reserve [stock-colonie] of origine
 

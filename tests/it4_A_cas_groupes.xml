@@ -38,4 +38,22 @@ ask humains with [groupe-id &gt;= 0] [ mourir "attaque" ]
 if any? patches with [stock-reserve != 0] [ error "Reservation apres disparition du groupe" ]
 if not invariants-ok? [ error (word liste-invariants-violes) ]
 print "Disparition de tout le groupe : reservations liberees et invariants vrais"
+
+;; Correction d'harmonisation : groupe reduit a ce que la colonie peut nourrir (ration 4 par membre).
+create-humains 4 [ initialiser-humain maison setxy 0 0 ]
+set nb-humains-initial nb-humains-initial + 4
+ask patch 3 0 [ set stock-point 200 set stock-reserve 0 ]
+ask colonies [ set stock-colonie 10 ]
+ask min-one-of humains [who] [ decider-sortie-groupe ]
+if count humains with [groupe-id &gt;= 0] != 2 [ error "Avec 10 unites, le groupe doit etre reduit a 2" ]
+if [stock-colonie] of maison != 2 [ error "Deux rations de 4 doivent etre prelevees" ]
+if not invariants-ok? [ error (word liste-invariants-violes) ]
+print "Stock pour deux membres seulement : groupe reduit a 2 : true"
+ask humains with [groupe-id &gt;= 0] [ mourir "attaque" ]
+ask colonies [ set stock-colonie 5 ]
+ask min-one-of humains [who] [ decider-sortie-groupe ]
+if any? humains with [groupe-id &gt;= 0] [ error "Avec 5 unites, aucun groupe ne peut partir" ]
+if count humains with [mission = "aller"] != 1 [ error "Avec 5 unites, une sortie individuelle doit partir" ]
+if not invariants-ok? [ error (word liste-invariants-violes) ]
+print "Stock pour un seul membre : sortie individuelle : true"
 </setup><go>stop</go><metrics><metric>count humains</metric></metrics><constants /></experiment></experiments>
