@@ -56,4 +56,19 @@ if any? humains with [groupe-id &gt;= 0] [ error "Avec 5 unites, aucun groupe ne
 if count humains with [mission = "aller"] != 1 [ error "Avec 5 unites, une sortie individuelle doit partir" ]
 if not invariants-ok? [ error (word liste-invariants-violes) ]
 print "Stock pour un seul membre : sortie individuelle : true"
+
+;; Vivres a laisser : une journee de consommation (0,25 par habitant) pour ceux qui restent.
+ask humains with [mission != "colonie"] [ mourir "attaque" ]
+ask patch 3 0 [ set stock-point 200 set stock-reserve 0 ]
+create-humains 37 [ initialiser-humain maison setxy 0 0 ]
+set nb-humains-initial nb-humains-initial + 37
+;; 40 presents : seul, 4 + 39 x 0,25 = 13,75 ; en groupe de 2, 8 + 38 x 0,25 = 17,5
+ask colonies [ set stock-colonie 13 ]
+ask min-one-of humains [who] [ decider-sortie-groupe ]
+if any? humains with [mission != "colonie"] [ error "Avec 13 unites pour 40 habitants, personne ne doit partir" ]
+ask colonies [ set stock-colonie 14 ]
+ask min-one-of humains [who] [ decider-sortie-groupe ]
+if count humains with [mission = "aller" and groupe-id = -1] != 1 [ error "Avec 14 unites, une sortie individuelle doit partir" ]
+if not invariants-ok? [ error (word liste-invariants-violes) ]
+print "Vivres a laisser : depart refuse a 13, sortie seule a 14 : true"
 </setup><go>stop</go><metrics><metric>count humains</metric></metrics><constants /></experiment></experiments>

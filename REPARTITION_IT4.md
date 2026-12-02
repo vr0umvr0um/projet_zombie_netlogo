@@ -72,18 +72,29 @@ Tests relancés sans interface : `tester-it1` à `tester-it4` vrais, cas ciblés
 
 **Correction d'harmonisation (validée en équipe).** Le groupe est réduit au nombre de membres que la colonie peut nourrir, avec repli sur la sortie individuelle (détail et cases à cocher pour Soumia dans `TESTS_IT4_A.md`).
 
-**Comparaison sur 100 graines** (`it4-comparaison`, taille 5, 20 zombies, 30 obstacles, après correction) :
+**Cause de la famine du groupe fixe (mesurée).** Copie de diagnostic du modèle, compteurs sans tirage aléatoire, 100 graines par variante :
+- toute la famine a lieu à la colonie, aucune en route ; en groupe fixe de 5, **100 % des morts de faim surviennent pendant qu'un groupe de la colonie est dehors** ;
+- ce n'est pas le partage du point : à partir de 4 membres, chacun rapporte 12 à 18 unités nettes au lieu d'environ 31, mais la colonie reçoit au total autant qu'en stratégie individuelle ;
+- c'est le moment du départ : un groupe de 5 prend d'un coup environ 50 unités et, une fois sur vingt, laisse moins d'une journée de vivres. Au repas suivant, tous ceux qui ne peuvent pas manger meurent (règle de famine de `it1_A`).
+
+Test de cause à effet : avec l'obligation de laisser une journée de vivres, la famine du groupe fixe de 5 tombe de 8,7 à 0,4 mort, et les effondrements de 25 à 0 sur 100. Règle appliquée à tous les départs (`vivres-a-laisser`, `it1_B`).
+
+**Comparaison sur 100 graines** (`it4-comparaison`, taille 5, 20 zombies, 30 obstacles, avec la règle des vivres à laisser) :
 
 | | individuelle | groupe fixe | groupe adaptatif |
 |---|---:|---:|---:|
-| Survivants | 88,2 % | 88,3 % | 92,3 % |
-| Écart apparié à l'individuelle | — | +0,1 ± 2,4 pts | **+4,1 ± 1,9 pts** |
-| Morts de famine | 1,7 | 8,7 | 1,2 |
-| Simulations avec au moins 20 morts de famine | 5 | 25 | 3 |
+| Survivants | 88,0 % | **96,6 %** | 92,2 % |
+| Écart apparié à l'individuelle | — | **+8,6 ± 1,6 pts** | +4,2 ± 1,9 pts |
+| Morts de famine | 1,9 | 0,2 | 1,0 |
+| Simulations avec au moins 20 morts de famine | 5 | 1 | 2 |
+| Morts par attaque | 4,1 | 1,1 | 2,0 |
 | Part des retours qui ramènent un infecté | 32 % | 5 % | 25 % |
-| Nourriture nette par humain parti | 32,6 | 12,1 | 31,9 |
+| Nourriture nette par humain parti | 32,7 | 12,4 | 31,9 |
+
+En stratégie individuelle, la règle change 4 graines sur 100 (88,15 → 88,02 humains en moyenne) : `tester-it2` (graine 18) et `tester-it3` (graine 8) diffèrent d'une ou deux unités ; `tester-it1` est identique à la référence.
 
 **Points restants.**
-- [ ] Famine du groupe fixe (25 simulations sur 100) : hypothèse non vérifiée, cinq membres se partagent le stock d'un même point et chacun rapporte peu. À mesurer avant de conclure (Soumia).
+- [x] Famine du groupe fixe : cause mesurée et corrigée (vivres à laisser, voir plus haut).
+- [ ] La conclusion « groupe fixe meilleur » dépend de cette règle : à justifier dans le rapport, avec la contrepartie (chaque membre rapporte trois fois moins).
 - [ ] Le groupe adaptatif est le seul écart significatif ; le rayon de repérage (3) n'a pas été balayé (Amandine).
 - [ ] Lancé sans interface, une erreur dans le `setup` d'une expérience de test ne s'affiche pas : vérifier que la dernière ligne attendue est bien affichée.

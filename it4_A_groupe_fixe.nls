@@ -43,7 +43,7 @@ to decider-sortie-groupe
   ;; On essaie l'effectif voulu, puis un de moins, jusqu'a 2 ; aucun tirage aleatoire ici.
   let trajet []
   while [ effectif >= 2 and empty? trajet ] [
-    let recherche (list patch-here effectif [stock-colonie] of maison)
+    let recherche (list patch-here effectif [stock-colonie] of maison vivres-a-laisser maison effectif)
     if not member? recherche echecs-recherche-groupe [
       set trajet chemin-pour-groupe effectif
       if empty? trajet [ set echecs-recherche-groupe lput recherche echecs-recherche-groupe ]
@@ -87,6 +87,8 @@ end
 ;; Parcours en largeur comme en B, mais avec les besoins de tout le groupe.
 ;; On retient le premier trajet rentable et financable pour cet effectif.
 to-report chemin-pour-groupe [ effectif ]
+  ;; Budget : le stock, moins une journee de vivres pour ceux qui restent (vivres-a-laisser, it1_B).
+  let budget [stock-colonie] of colonie-origine - vivres-a-laisser colonie-origine effectif
   let file-attente (list (list patch-here))
   let visites (patch-set patch-here)
   while [not empty? file-attente] [
@@ -96,7 +98,7 @@ to-report chemin-pour-groupe [ effectif ]
     let pas length trajet - 1
     let ration length trajet
     if ration <= capacite-transport and
-       ration * effectif <= [stock-colonie] of colonie-origine [
+       ration * effectif <= budget [
       if [type-patch] of case-actuelle = "ravitaillement" [
         let quantite min (list (capacite-transport - 1)
           floor (([stock-point - stock-reserve] of case-actuelle) / effectif))
