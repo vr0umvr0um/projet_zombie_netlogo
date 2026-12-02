@@ -76,7 +76,7 @@ Le code des parties A et B est écrit, assemblé et testé (`tester-it2`).
 | B | `it3_B_zombies_parametres.nls` | durée de vie, vitesse et portée de détection des zombies ; réglage de leur effectif |
 | C | `it3_C_indicateurs_tests.nls` | indicateurs spatiaux (carte de densité des zombies), invariant « aucun zombie sur un obstacle », `tester-it3`, courbes |
 
-Partie C faite (`tester-it3`, indicateurs d'immobilité, invariants, carte de densité) ; les fichiers A et B sont encore des squelettes commentés (procédures vides marquées `TODO`).
+Parties A, B et C écrites ; `tester-it3` vrai. Mesures de vitesse de B à refaire avec le nouveau déplacement (voir `REPARTITION_IT3.md`, « Relecture »).
 
 **Critères de sortie** : aucun zombie sur un obstacle ni hors carte ; moins de 5 % de zombies immobiles ; 20 graines du modèle complet sans erreur ; vitesse, portée et durée de vie des zombies fixées et justifiées.
 
@@ -88,7 +88,7 @@ Partie C faite (`tester-it3`, indicateurs d'immobilité, invariants, carte de de
 | B | `it4_B_groupe_adaptatif.nls` | groupe adaptatif : taille selon les zombies repérés autour de la colonie ; branchements dans `it1_B` et `it2_B` |
 | C | `it4_C_comparaison_tests.nls` | défense collective, plafond de sorties, indicateurs de comparaison (infections introduites au retour, nourriture par sortie, nombre de sorties), invariants des groupes, `tester-it4` |
 
-Branche `iteration4` (depuis `iteration3`). Partie C faite ; A et B sont des squelettes commentés. Détails dans `REPARTITION_IT4.md`.
+Branche `iteration4` (depuis `iteration3`, fusionnée à nouveau le 2 décembre). Parties A, B et C écrites ; `tester-it4` vrai. Détails dans `REPARTITION_IT4.md`.
 
 **Critères de sortie** : avec `taille-groupe = 1`, le groupe fixe donne les mêmes résultats que la stratégie individuelle (comparer sur 20 graines) ; le groupe se déplace et se défend ensemble ; invariants vrais pour les trois stratégies.
 

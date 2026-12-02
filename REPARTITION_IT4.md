@@ -1,8 +1,8 @@
 # Répartition de l'itération 4 (stratégies de groupe)
 
-**Branche** : `iteration4`, créée à partir de `iteration3`. Elle contient la partie C de l'itération 3 et celle de l'itération 4 ; les parties A et B des deux itérations sont à écrire. Quand la branche `iteration3` avancera, la reporter ici (`git merge iteration3`).
+**Branche** : `iteration4`, créée à partir de `iteration3`. Elle contient toute l'itération 3 (fusionnée à nouveau le 2 décembre, avec la partie B d'Amandine). Quand la branche `iteration3` avancera, la reporter ici (`git merge iteration3`).
 
-**État** : partie C (Vanessa) **faite** ; parties A (Soumia) et B (Amandine) : squelettes commentés à remplir.
+**État** : parties A (Soumia), B (Amandine) et C (Vanessa) **écrites** ; `tester-it4` vrai (critères 1 à 4). Relecture et points restants en fin de document.
 
 Question du projet (TP5) : quelle stratégie de ravitaillement (individuelle, groupe fixe, groupe adaptatif) influence la proportion de survivants après 30 jours ?
 - **Groupe fixe** : « un groupe de taille fixe est sélectionné aléatoirement parmi les humains disponibles pour partir ravitailler la colonie. Le groupe part ensemble, collecte ensemble et retourne ensemble. Le groupe se défendra ensemble si un zombie est détecté. »
@@ -28,7 +28,7 @@ Question du projet (TP5) : quelle stratégie de ravitaillement (individuelle, gr
 
 **Résultat de départ (stratégie individuelle, 100 graines)** : 88,9 % de survivants (intervalle de confiance ± 1,7 point), 3,6 morts par attaque, **un retour sur trois (33 %) ramène un infecté dans la colonie**, 32,7 unités nettes rapportées par humain parti. C'est la référence à laquelle comparer les groupes.
 
-## À faire : partie A (Soumia), `it4_A_groupe_fixe.nls`
+## Partie A (Soumia), `it4_A_groupe_fixe.nls` : faite (`TESTS_IT4_A.md`)
 
 Les contrats sont écrits en tête du fichier et vérifiés par les invariants de `tester-it4`.
 1. `decider-sortie-groupe` : vérifier `sortie-autorisee?` et le stock ; trajet commun (`chemin-vers-ravitaillement`) ; rentabilité pour tout le groupe ; tirer les membres au hasard parmi les humains disponibles ; ration, réservation, même `groupe-id`, même trajet.
@@ -36,7 +36,7 @@ Les contrats sont écrits en tête du fichier et vérifiés par les invariants d
 3. `collecter-en-groupe`, `dissoudre-groupe` (groupe-id -1 au retour, bilan des sorties).
 4. Avec `taille-groupe = 1`, résultats identiques à la stratégie individuelle (critère 1) : ne pas tirer de hasard en plus dans ce cas.
 
-## À faire : partie B (Amandine), `it4_B_groupe_adaptatif.nls` et branchements
+## Partie B (Amandine), `it4_B_groupe_adaptatif.nls` et branchements : faite (`BILAN_IT4_B.md`)
 
 1. `zombies-reperes`, `rayon-reperage`, `taille-groupe-adaptative` : règle à choisir, mesurer (100 graines par variante) et justifier.
 2. Dans `detecter-et-defendre` (`it2_B`) : remplacer `proba-defense` par `proba-defense-effective`. **Une ligne** ; aucun résultat ne change en stratégie individuelle (vérifié).
@@ -56,7 +56,7 @@ Les contrats sont écrits en tête du fichier et vérifiés par les invariants d
 2. Le groupe se déplace et se défend ensemble.
 3. Invariants vrais pour les trois stratégies.
 
-État actuel de `tester-it4` : critères 1, 3 et non-régression vrais ; critère 2 en attente des parties A et B.
+État actuel de `tester-it4` : critères 1 à 4 et non-régression vrais.
 
 ## Pièges
 
@@ -65,3 +65,25 @@ Les contrats sont écrits en tête du fichier et vérifiés par les invariants d
 - Un membre qui disparaît passe par `mourir` ou `transformer` (stock réservé rendu, compteurs tenus).
 - Les curseurs `strategie` et `taille-groupe` sont lus pendant `go` : un test qui les change doit les remettre ensuite (`tester-it4` le fait).
 - Le nom `plafond-sorties` est déjà une variable locale de `decider-sortie` : le reporter de C s'appelle `plafond-sorties-colonie`.
+
+## Relecture (Vanessa, 2 décembre 2026)
+
+Tests relancés sans interface : `tester-it1` à `tester-it4` vrais, cas ciblés de Soumia vrais, sorties identiques avant et après la fusion de `iteration3`.
+
+**Correction d'harmonisation (validée en équipe).** Le groupe est réduit au nombre de membres que la colonie peut nourrir, avec repli sur la sortie individuelle (détail et cases à cocher pour Soumia dans `TESTS_IT4_A.md`).
+
+**Comparaison sur 100 graines** (`it4-comparaison`, taille 5, 20 zombies, 30 obstacles, après correction) :
+
+| | individuelle | groupe fixe | groupe adaptatif |
+|---|---:|---:|---:|
+| Survivants | 88,2 % | 88,3 % | 92,3 % |
+| Écart apparié à l'individuelle | — | +0,1 ± 2,4 pts | **+4,1 ± 1,9 pts** |
+| Morts de famine | 1,7 | 8,7 | 1,2 |
+| Simulations avec au moins 20 morts de famine | 5 | 25 | 3 |
+| Part des retours qui ramènent un infecté | 32 % | 5 % | 25 % |
+| Nourriture nette par humain parti | 32,6 | 12,1 | 31,9 |
+
+**Points restants.**
+- [ ] Famine du groupe fixe (25 simulations sur 100) : hypothèse non vérifiée, cinq membres se partagent le stock d'un même point et chacun rapporte peu. À mesurer avant de conclure (Soumia).
+- [ ] Le groupe adaptatif est le seul écart significatif ; le rayon de repérage (3) n'a pas été balayé (Amandine).
+- [ ] Lancé sans interface, une erreur dans le `setup` d'une expérience de test ne s'affiche pas : vérifier que la dernière ligne attendue est bien affichée.
