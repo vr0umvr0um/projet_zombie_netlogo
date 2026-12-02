@@ -14,8 +14,8 @@ Ce README explique comment utiliser le dépôt. Le raisonnement scientifique (qu
 |---|---|---|
 | 1 | environnement / humain (colonies, nourriture, sorties individuelles, reproduction) | terminée : critères 1 à 6 vérifiés |
 | 2 | humain / zombie (attaque, défense, infection, transformation) | terminée : critères 1 à 4 vérifiés, courbes tracées |
-| 3 | environnement / zombie (obstacles et bords) | partie C faite (`tester-it3`, indicateurs, carte de densité) ; parties A et B à écrire (`REPARTITION_IT3.md`) |
-| 4 | stratégies de groupe (groupe fixe, groupe adaptatif) | branche `iteration4` : partie C faite (`tester-it4`, défense collective, indicateurs) ; parties A et B à écrire (`REPARTITION_IT4.md`) |
+| 3 | environnement / zombie (obstacles et bords) | parties A, B et C écrites, `tester-it3` vrai ; mesures de vitesse de B à refaire avec le nouveau déplacement (`REPARTITION_IT3.md`) |
+| 4 | stratégies de groupe (groupe fixe, groupe adaptatif) | branche `iteration4` : parties A, B et C écrites, `tester-it4` vrai (critères 1 à 4) ; famine du groupe fixe à expliquer (`REPARTITION_IT4.md`) |
 | 5 | sensibilité, calibration, validation, rapport | à faire |
 
 ## Prérequis
@@ -58,11 +58,11 @@ Un fichier par partie (A, B, C) et par itération, inclus dans le fichier princi
 | `it2_A_zombies.nls` | création et comportement des zombies |
 | `it2_B_infection_defense.nls` | défense, infection, transformation (côté humain) |
 | `it2_C_indicateurs_tests.nls` | indicateurs d'infection, scénarios unitaires, `tester-it2` |
-| `it3_A_zombies_obstacles.nls` | squelette : déplacement des zombies autour des obstacles et des bords |
-| `it3_B_zombies_parametres.nls` | squelette : vitesse, portée et durée de vie des zombies |
+| `it3_A_zombies_obstacles.nls` | contournement des obstacles et des bords par les zombies, dégagement d'un zombie bloqué |
+| `it3_B_zombies_parametres.nls` | vitesse, portée et durée de vie des zombies retenues (bilan : `BILAN_IT3_B.md`) |
 | `it3_C_indicateurs_tests.nls` | zombies immobiles et sur obstacle, invariants des zombies, carte de densité, `tester-it3` |
-| `it4_A_groupe_fixe.nls` | squelette : groupe fixe (formation, trajet, collecte et retour communs) |
-| `it4_B_groupe_adaptatif.nls` | squelette : taille du groupe selon les zombies repérés |
+| `it4_A_groupe_fixe.nls` | groupe fixe : formation, trajet, collecte et retour communs ; groupe réduit à ce que la colonie peut nourrir (`TESTS_IT4_A.md`) |
+| `it4_B_groupe_adaptatif.nls` | groupe adaptatif : 1 + zombies repérés autour de la colonie, plafonné par `taille-groupe` (`BILAN_IT4_B.md`) |
 | `it4_C_comparaison_tests.nls` | défense collective, plafond de sorties, indicateurs de comparaison, invariants des groupes, `tester-it4` |
 | `analyse/` | scripts Python d'analyse |
 | `results/` | CSV produits par BehaviorSpace |

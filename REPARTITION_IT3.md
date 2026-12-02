@@ -2,7 +2,7 @@
 
 **Branche** : `iteration3`, recréée à partir des corrections des itérations 1 et 2 (branche `correction-iteration1-iteration2`, voir `CORRECTIONS_IT1_IT2.md` : colonie protégée, calibrage, validation des réglages). Les anciennes branches `iteration3` et `iteration3-corrigee` ont été supprimées.
 
-**État** : partie C (Vanessa) **faite** (voir « C » plus bas) ; parties A (Soumia) et B (Amandine) à faire.
+**État** : parties A (Soumia), B (Amandine) et C (Vanessa) **écrites** ; relecture et points restants en fin de document.
 
 Décision de l'équipe : **chaque personne garde la même lettre à chaque itération**. Il n'y a donc pas de rotation. Reste à valider ensemble la définition de « zombie immobile » et le calendrier (voir « À trancher »).
 
@@ -131,3 +131,21 @@ Proposition : une relecture croisée avant l'assemblage (Amandine relit A, Vanes
 Détails, dépendances et calendrier dans REPARTITION_IT3.md (branche iteration3).
 Pour récupérer la branche : git fetch origin puis git checkout iteration3.
 ```
+
+## Relecture (Vanessa, 2 décembre 2026)
+
+Tests relancés sans interface sur `iteration3` : `tester-it1` (identique à la référence), `tester-it2` et `tester-it3` vrais. Avec le contournement de Soumia, aucun zombie immobile au pire instant (5 % avant), aucun zombie sur un obstacle.
+
+**Point à reprendre (Amandine).** Les tables de vitesse de `BILAN_IT3_B.md` datent du 29 novembre, avant le nouveau déplacement de Soumia (1er décembre). Les chiffres de portée et de durée de vie viennent de `results/validation_reglages.csv`, mesuré lui aussi avec l'ancien déplacement. Remesure de la vitesse avec le nouveau déplacement (100 graines, 30 obstacles) :
+
+| Vitesse | Humains à 720 ticks | Simulations avec zombies |
+|---|---:|---:|
+| 0,25 | 90,18 (avant : 89,92) | 87/100 (avant : 91) |
+| 0,5 | 88,15 (avant : 88,93) | 95/100 (avant : 91) |
+| 0,75 | 85,41 (avant : 87,04) | 95/100 (avant : 96) |
+
+La conclusion tient (0,5 respecte le critère de persistance), mais les tableaux du bilan sont à mettre à jour.
+
+**Autres remarques.**
+- [ ] Les trois expériences `it3-vitesse-*` sont identiques : la vitesse se change à la main dans `vitesse-zombie`. Pour qu'elles se relancent telles quelles, il faudrait un curseur ou une variable globale.
+- [ ] `results/it3_immobilite_vitesse_05.csv` fait 11,5 Mo (une ligne par tick) : à remplacer par un résumé ou à ne plus versionner.
