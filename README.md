@@ -14,7 +14,7 @@ Ce README explique comment utiliser le dépôt. Le raisonnement scientifique (qu
 |---|---|---|
 | 1 | environnement / humain (colonies, nourriture, sorties individuelles, reproduction) | terminée : critères 1 à 6 vérifiés |
 | 2 | humain / zombie (attaque, défense, infection, transformation) | terminée : critères 1 à 4 vérifiés, courbes tracées |
-| 3 | environnement / zombie (obstacles et bords) | parties A, B et C écrites, `tester-it3` vrai ; mesures de vitesse de B à refaire avec le nouveau déplacement (`REPARTITION_IT3.md`) |
+| 3 | environnement / zombie (obstacles et bords) | parties A, B et C écrites, `tester-it3` vrai ; paramètres de B remesurés avec le nouveau déplacement, conclusions confirmées (`REPARTITION_IT3.md`, `results/it3_B_remesure.csv`) |
 | 4 | stratégies de groupe (groupe fixe, groupe adaptatif) | branche `iteration4` : parties A, B et C écrites, `tester-it4` vrai (critères 1 à 4) ; famine du groupe fixe expliquée et corrigée (vivres à laisser, `REPARTITION_IT4.md`) |
 | 5 | sensibilité, calibration, validation, rapport | à faire |
 

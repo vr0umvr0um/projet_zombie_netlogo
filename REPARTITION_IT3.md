@@ -136,15 +136,26 @@ Pour récupérer la branche : git fetch origin puis git checkout iteration3.
 
 Tests relancés sans interface sur `iteration3` : `tester-it1` (identique à la référence), `tester-it2` et `tester-it3` vrais. Avec le contournement de Soumia, aucun zombie immobile au pire instant (5 % avant), aucun zombie sur un obstacle.
 
-**Point à reprendre (Amandine).** Les tables de vitesse de `BILAN_IT3_B.md` datent du 29 novembre, avant le nouveau déplacement de Soumia (1er décembre). Les chiffres de portée et de durée de vie viennent de `results/validation_reglages.csv`, mesuré lui aussi avec l'ancien déplacement. Remesure de la vitesse avec le nouveau déplacement (100 graines, 30 obstacles) :
+**Remesure de la partie 3B (Vanessa, 2 décembre 2026, pour Amandine).** Les tables de `BILAN_IT3_B.md` datent d'avant le nouveau déplacement de Soumia : les vitesses du 29 novembre, la portée et la durée de vie reprises de `results/validation_reglages.csv` (ancien déplacement). Tout est remesuré sur le modèle actuel de `iteration4` (contournement de 3A, règle des vivres à laisser), avec la méthode d'Amandine : un paramètre à la fois, 100 graines (1 à 100), stratégie individuelle, 100 humains, 20 zombies, 4 colonies, 30 obstacles, 720 ticks, invariants vérifiés à chaque tick. Résultats : `results/it3_B_remesure.csv`.
 
-| Vitesse | Humains à 720 ticks | Simulations avec zombies |
-|---|---:|---:|
-| 0,25 | 90,18 (avant : 89,92) | 87/100 (avant : 91) |
-| 0,5 | 88,15 (avant : 88,93) | 95/100 (avant : 91) |
-| 0,75 | 85,41 (avant : 87,04) | 95/100 (avant : 96) |
+| Paramètre | Valeur | Humains vivants à 720 ticks (± IC 95 %) | Bilan d'Amandine | Simulations avec zombies | Bilan d'Amandine |
+|---|---:|---:|---:|---:|---:|
+| Vitesse | 0,25 | 90,03 ± 1,9 | 89,92 | 87/100 | 91/100 |
+| Vitesse | **0,5** | **88,02 ± 1,9** | 88,93 | **95/100** | 91/100 |
+| Vitesse | 0,75 | 85,37 ± 2,0 | 87,04 | 96/100 | 96/100 |
+| Portée | 2 | 92,79 ± 1,1 | 92,64 | 90/100 | 86/100 |
+| Portée | **3** | **88,02 ± 1,9** | 88,93 | **95/100** | 91/100 |
+| Portée | 5 | 80,42 ± 2,3 | 81,90 | 96/100 | 95/100 |
+| Durée de vie | 240 | 94,50 ± 1,1 | 94,58 | 9/100 | 7/100 |
+| Durée de vie | **480** | **88,02 ± 1,9** | 88,93 | **95/100** | 91/100 |
+| Durée de vie | 720 | 84,37 ± 1,9 | 85,64 | 100/100 | 100/100 |
 
-La conclusion tient (0,5 respecte le critère de persistance), mais les tableaux du bilan sont à mettre à jour.
+- Invariants vrais partout ; aucune extinction humaine.
+- **Les conclusions d'Amandine tiennent** : seule la durée de vie de 240 ticks échoue au critère de persistance (zombies dans au moins 50 % des simulations) ; vitesse 0,5, portée 3 et durée 480 restent un bon choix. Les écarts avec son bilan restent dans l'intervalle de confiance (au plus 1,7 humain).
+- **Immobilité : 0 % partout**, en moyenne comme au pire instant, et aucun épisode, aux trois vitesses (avant le contournement : jusqu'à 100 % au pire instant à 0,25, épisodes dans 54 simulations sur 100). La question « seuil moyen ou maximal » de son bilan ne se pose plus avec le nouveau déplacement.
+- La ligne de référence (0,5 / 3 / 480) est identique, graine par graine, à la stratégie individuelle de `it4-comparaison`.
+
+- [ ] Amandine : reprendre ces chiffres dans `BILAN_IT3_B.md` (tableaux « Comparaison » et « Immobilité »).
 
 **Autres remarques.**
 - [ ] Les trois expériences `it3-vitesse-*` sont identiques : la vitesse se change à la main dans `vitesse-zombie`. Pour qu'elles se relancent telles quelles, il faudrait un curseur ou une variable globale.
