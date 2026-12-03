@@ -76,7 +76,7 @@ Le code des parties A et B est écrit, assemblé et testé (`tester-it2`).
 | B | `it3_B_zombies_parametres.nls` | durée de vie, vitesse et portée de détection des zombies ; réglage de leur effectif |
 | C | `it3_C_indicateurs_tests.nls` | indicateurs spatiaux (carte de densité des zombies), invariant « aucun zombie sur un obstacle », `tester-it3`, courbes |
 
-Parties A, B et C écrites ; `tester-it3` vrai. Mesures de vitesse de B à refaire avec le nouveau déplacement (voir `REPARTITION_IT3.md`, « Relecture »).
+Parties A, B et C écrites ; `tester-it3` vrai. Paramètres de B remesurés avec le nouveau déplacement : conclusions confirmées (voir `REPARTITION_IT3.md`, « Relecture »).
 
 **Critères de sortie** : aucun zombie sur un obstacle ni hors carte ; moins de 5 % de zombies immobiles ; 20 graines du modèle complet sans erreur ; vitesse, portée et durée de vie des zombies fixées et justifiées.
 
