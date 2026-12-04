@@ -1,0 +1,73 @@
+<experiments><experiment name="validation-soumia" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1"><setup>
+clear-all
+set strategie "groupe fixe"
+set taille-groupe 5
+set s-min 80
+set capacite-transport 50
+set ticks-par-jour 24
+ask patches [ set type-patch "vide" set stock-point 0 set stock-reserve 0 ]
+ask patch 3 0 [ set type-patch "ravitaillement" set stock-point 200 set stock-max-point 200 ]
+create-colonies 1 [ setxy 0 0 set stock-colonie 18 ]
+let maison one-of colonies
+create-humains 5 [ initialiser-humain maison setxy 0 0 ]
+set nb-humains-initial 5
+reset-ticks
+
+;; A. Reduction du plus grand au plus petit : ration 4, 5 presents, stock 18.
+;; 5 membres : 20 > 18 ; 4 membres : 16 + 1 x 0,25 = 16,25 &lt;= 18 -&gt; groupe de 4 (et non 2).
+ask min-one-of humains [who] [ decider-sortie-groupe ]
+if count humains with [groupe-id &gt;= 0] != 4 [ error "A : le groupe doit etre reduit a 4, pas moins" ]
+if [stock-colonie] of maison != 2 [ error "A : quatre rations de 4 doivent etre prelevees" ]
+if not invariants-ok? [ error (word liste-invariants-violes) ]
+print "A. Reduction au plus grand effectif financable (4 sur 5) : true"
+ask humains with [groupe-id &gt;= 0] [ mourir "attaque" ]
+
+;; B. Reduction par le point : 30 unites libres a 3 pas. 30 / 5 = 6, pas &gt; 6 ; 30 / 4 = 7 &gt; 6.
+tick
+create-humains 4 [ initialiser-humain maison setxy 0 0 ]
+set nb-humains-initial nb-humains-initial + 4
+ask patch 3 0 [ set stock-point 30 set stock-reserve 0 ]
+ask colonies [ set stock-colonie 70 ]
+ask min-one-of humains [who] [ decider-sortie-groupe ]
+if count humains with [groupe-id &gt;= 0] != 4 [ error "B : le point ne sert de facon rentable que 4 membres" ]
+if [stock-reserve] of patch 3 0 != 28 [ error "B : 4 x 7 unites doivent etre reservees" ]
+if not invariants-ok? [ error (word liste-invariants-violes) ]
+print "B. Reduction quand le point ne peut servir tout l effectif (4 sur 5) : true"
+ask humains with [groupe-id &gt;= 0] [ mourir "attaque" ]
+
+;; C. Les vivres a laisser reduisent le groupe : 10 presents, taille 3, stock 13.
+;; 3 membres : 12 + 7 x 0,25 = 13,75 &gt; 13 ; 2 membres : 8 + 8 x 0,25 = 10 &lt;= 13.
+tick
+set taille-groupe 3
+create-humains 9 [ initialiser-humain maison setxy 0 0 ]
+set nb-humains-initial nb-humains-initial + 9
+ask patch 3 0 [ set stock-point 200 set stock-reserve 0 ]
+ask colonies [ set stock-colonie 13 ]
+if count humains with [mission = "colonie"] != 10 [ error "C : 10 presents attendus" ]
+ask min-one-of humains [who] [ decider-sortie-groupe ]
+if count humains with [groupe-id &gt;= 0] != 2 [ error "C : les vivres a laisser doivent reduire le groupe a 2" ]
+if [stock-colonie] of maison != 5 [ error "C : deux rations de 4 doivent etre prelevees" ]
+if not invariants-ok? [ error (word liste-invariants-violes) ]
+print "C. Vivres a laisser : groupe de 3 reduit a 2 : true"
+ask humains with [mission != "colonie"] [ mourir "attaque" ]
+
+;; D. Cle du cache : meme case, meme effectif, meme stock, mais moins d habitants presents.
+;; 40 presents, taille 2, stock 13 : groupe 8 + 9,5 et individuel 4 + 9,75 trop chers.
+tick
+set taille-groupe 2
+let ajout (40 - count humains)
+create-humains ajout [ initialiser-humain maison setxy 0 0 ]
+set nb-humains-initial nb-humains-initial + ajout
+ask colonies [ set stock-colonie 13 ]
+ask min-one-of humains [who] [ decider-sortie-groupe ]
+if any? humains with [mission != "colonie"] [ error "D : avec 13 unites pour 40 habitants, personne ne doit partir" ]
+if echecs-recherche-groupe != (list (list patch 0 0 2 13 9.5)) [ error (word "D : cache inattendu " echecs-recherche-groupe) ]
+;; Meme tick, 20 presents : 8 + 18 x 0,25 = 12,5 &lt;= 13. Sans les vivres dans la cle, le cache
+;; bloquerait le groupe et c est une sortie individuelle qui partirait.
+ask n-of 20 humains [ mourir "attaque" ]
+ask min-one-of humains [who] [ decider-sortie-groupe ]
+if count humains with [groupe-id &gt;= 0] != 2 [ error "D : le groupe de 2 doit partir, le cache ne doit pas le bloquer" ]
+if [stock-colonie] of maison != 5 [ error "D : deux rations de 4 doivent etre prelevees" ]
+if not invariants-ok? [ error (word liste-invariants-violes) ]
+print "D. Cle du cache avec les vivres a laisser : groupe de 2 au meme stock : true"
+</setup><go>stop</go><metrics><metric>count humains</metric></metrics><constants /></experiment></experiments>
