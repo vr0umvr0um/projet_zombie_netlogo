@@ -4,6 +4,64 @@
 ;; Utilise mourir [cause] de la partie A.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+;; Variables propres a ce fichier ; clear-all les remet a 0.
+globals [
+  cases-sans-trajet        ;; cache de decider-sortie : cases de depart sans trajet rentable
+  tick-cases-sans-trajet   ;;   au tick tick-cases-sans-trajet
+  nb-sorties-terminees     ;; sorties revenues a la colonie
+  nb-sorties-deficitaires  ;; sorties revenues avec un gain net <= 0 (doit rester a 0, invariant it1_C)
+  gain-net-sorties         ;; somme des gains nets des sorties terminees
+]
+
+;; BILAN D'UNE SORTIE de n pas (rentabilite, voir sortie-rentable?) :
+;;  - la colonie avance n + 1 unites au depart (ration-depart) ;
+;;  - l'humain en consomme n a l'aller, arrive avec 1 unite et collecte q unites ;
+;;  - il en consomme n au retour et depose 1 + q - n a la colonie.
+;; Gain net pour la colonie = depot - avance = q - 2n. Une sortie n'est lancee que si la
+;; quantite collectable est > 2n : chaque sortie terminee rapporte plus qu'elle ne consomme.
+
+;; Quantite que l'humain pourra collecter sur ce point : le stock, dans la limite de la place
+;; dans son sac a l'arrivee (capacite-transport - 1, car il arrive avec 1 unite).
+;; Seul le stock non reserve par d'autres humains compte (reservation du stock, voir collecter).
+to-report quantite-collectable [ point ]
+  report min (list ([ stock-point - stock-reserve ] of point) (capacite-transport - 1))
+end
+
+;; RESERVATION DU STOCK. Au depart, l'humain reserve sur son point la quantite qu'il pourra
+;; collecter (quantite-collectable) ; personne d'autre ne peut la prendre. A l'arrivee, il prend
+;; sa reservation, plus ce qui n'est reserve par personne (regeneration), dans la limite de la
+;; place dans son sac. La quantite collectee est donc toujours >= la reservation > 2n : chaque
+;; sortie terminee rapporte plus qu'elle ne consomme, meme si d'autres humains visent le meme
+;; point. S'il meurt ou se transforme en route, sa reservation est rendue (liberer-reservation).
+to liberer-reservation
+  if reservation > 0 and cible-point != nobody [
+    let r reservation
+    ask cible-point [ set stock-reserve stock-reserve - r ]
+    set reservation 0
+    ;; le stock libre augmente : le cache de decider-sortie n'est plus a jour pour ce tick
+    set tick-cases-sans-trajet -1
+    set tick-recherche-groupe -1  ;; it4_A : le stock libre peut permettre une sortie
+  ]
+end
+
+;; Vrai si une sortie de nb-pas pas vers ce point rapporte plus qu'elle ne consomme.
+to-report sortie-rentable? [ point nb-pas ]
+  report quantite-collectable point > 2 * nb-pas
+end
+
+;; VIVRES A LAISSER (harmonisation de l'iteration 4, Vanessa) : un depart, seul ou en groupe, ne
+;; doit pas laisser a la colonie moins d'une journee de consommation pour les habitants qui restent.
+;; Sinon, au repas suivant (evenements-journaliers, it1_A), tous ceux qui ne peuvent pas manger
+;; meurent avant le retour des partants. Mesure : en groupe fixe de 5, 100 % des morts de famine
+;; avaient lieu pendant qu'un groupe de la colonie etait dehors ; avec cette regle, 25 simulations
+;; sur 100 avec au moins 20 morts de famine tombent a 0 (une seule restante). Un depart individuel
+;; la viole rarement : en strategie individuelle, 4 graines sur 100 changent (88,15 -> 88,02 humains
+;; en moyenne, famine 1,74 -> 1,94) ; la regle est gardee pour que tous les departs suivent la meme.
+to-report vivres-a-laisser [ c nb-partants ]
+  let presents count humains with [ colonie-origine = c and mission = "colonie" ]
+  report consommation-jour * max (list 0 (presents - nb-partants))
+end
+
 ;; Repartir les humains entre les colonies et initialiser leurs variables.
 to setup-humains
   let nombre-colonies count colonies
@@ -23,14 +81,7 @@ to setup-humains
 
     ask colonie-actuelle [
       hatch-humains effectif [
-        set colonie-origine colonie-actuelle
-        set etat "sain"
-        set mission "colonie"
-        set groupe-id -1
-        set nourriture-perso 0
-        set chemin-aller []
-        set cible-point nobody
-        set shape "person"
+        initialiser-humain colonie-actuelle
 
         ;; Placer l'humain sur une case vide voisine si possible.
         let cases-libres neighbors4 with [ type-patch = "vide" ]
@@ -42,48 +93,88 @@ to setup-humains
   ]
 end
 
+;; Variables d'un humain qui nait dans la colonie maison (setup-humains et reproduire, it1_A).
+;; Un humain cree par hatch copie les variables de la colonie (taille 2, couleur, etiquette) :
+;; elles sont toutes redefinies ici.
+;; Affichage : un humain present a la colonie est cache, l'etiquette de la colonie donne
+;; l'effectif (actualiser-affichage-colonies, it1_A). Seuls les humains en sortie sont visibles :
+;; la carte correspond ainsi exactement aux effectifs, meme a 25 humains par colonie.
+to initialiser-humain [ maison ]
+  set colonie-origine maison
+  set etat "sain"
+  set date-infection -1
+  set nourriture-perso 0
+  set mission "colonie"
+  set cible-point nobody
+  set chemin-aller []
+  set groupe-id -1
+  set reservation 0
+  set dernier-tick-groupe -1
+  set shape "person"
+  set color sky
+  set size 1
+  set label ""
+  set hidden? true
+end
+
 ;; Executer une seule action par tick selon la mission.
 to humain-agir
   evoluer-infection
-  
-  ifelse mission = "colonie" [
-    decider-sortie
-  ] [
-    ifelse mission = "aller" [
-      aller-vers-point
-    ] [
-      if mission = "retour" [
-        rentrer-a-la-colonie
-      ]
-    ]
-  ]
+
+  ;; Branchement it4_A : un membre ne bouge qu'une fois par tick.
+  if dernier-tick-groupe = ticks [ stop ]
+  if groupe-id >= 0 [ deplacer-groupe stop ]
+
+  (ifelse
+    mission = "colonie" [ decider-sortie ]
+    mission = "aller"   [ aller-vers-point ]
+    mission = "retour"  [ rentrer-a-la-colonie ])
 end
 
 ;; Verifier si la colonie a besoin de nourriture et peut financer une sortie.
 to decider-sortie
+  ;; Taille 1 : garder exactement le trajet individuel, sans tirage en plus.
+  if strategie != "individuelle" and taille-groupe-voulue > 1 [
+    decider-sortie-groupe
+    stop
+  ]
+  decider-sortie-individuelle
+end
+
+;; Sortie d'un humain seul. Aussi le repli d'un groupe que la colonie ne peut pas nourrir, meme
+;; reduit a deux membres (decider-sortie-groupe, it4_A).
+to decider-sortie-individuelle
   let origine colonie-origine
   let reserve [stock-colonie] of origine
 
   if reserve >= s-min [ stop ]
 
-  ;; Plafond de 1 sortie simultanee par colonie, confirme.
-  ;; C'est la valeur qui donne la meilleure survie. Cause des plafonds 2 et 4 mesuree : courses
-  ;; aux points (une course perdue = un mort en route), puis avance de nourriture perdue qui
-  ;; vide la colonie. A reexaminer a l'iteration 4 (groupes, departs simultanes).
-  let plafond-sorties 1
-  let sorties-en-cours count humains with [
-    colonie-origine = origine and
-    (mission = "aller" or mission = "retour")
+  ;; Un groupe compte pour une seule sortie dans le plafond.
+  if not sortie-autorisee? origine [ stop ]
+
+
+  ;; Cache des cases sans trajet rentable pour le tick en cours. Tant qu'aucun point n'est
+  ;; rentable, chaque humain present refaisait le meme parcours en largeur a chaque tick. Le
+  ;; resultat ne depend que de la case de depart et des stocks des points ; pendant la phase des
+  ;; humains, le stock libre (stock - reservations) ne fait que baisser (reservations, collecte) :
+  ;; une case sans trajet le reste jusqu'au tick suivant. Seule exception, une reservation rendue
+  ;; (liberer-reservation), qui vide le cache. Le cache ne change donc aucun resultat.
+  if tick-cases-sans-trajet != ticks or not is-patch-set? cases-sans-trajet [
+    set cases-sans-trajet no-patches
+    set tick-cases-sans-trajet ticks
   ]
-  if sorties-en-cours >= plafond-sorties [ stop ]
+  if member? patch-here cases-sans-trajet [ stop ]
 
   let trajet chemin-vers-ravitaillement
-  if empty? trajet [ stop ]
+  if empty? trajet [
+    set cases-sans-trajet (patch-set cases-sans-trajet patch-here)
+    stop
+  ]
 
   ;; La liste inclut la case de depart : longueur = nombre de pas + 1.
   ;; Cette ration laisse une unite a l'arrivee. Regle a confirmer avec A.
   let ration-depart length trajet
-  if ration-depart > reserve or ration-depart > capacite-transport [
+  if ration-depart + vivres-a-laisser origine 1 > reserve or ration-depart > capacite-transport [
     stop
   ]
 
@@ -91,17 +182,17 @@ to decider-sortie
     set stock-colonie stock-colonie - ration-depart
   ]
 
+  ;; Reserver sur le point la quantite qui rend la sortie rentable (voir liberer-reservation).
+  let point last trajet
+  let quantite-reservee quantite-collectable point
+  ask point [ set stock-reserve stock-reserve + quantite-reservee ]
+  set reservation quantite-reservee
+
   set nourriture-perso ration-depart
   set chemin-aller trajet
   set cible-point last trajet
   set mission "aller"
-end
-
-;; Renvoyer le point au bout du trajet, ou nobody si aucun trajet n'existe.
-to-report choisir-point
-  let trajet chemin-vers-ravitaillement
-  if empty? trajet [ report nobody ]
-  report last trajet
+  set hidden? false   ;; visible pendant la sortie
 end
 
 ;; Trouver le point approvisionne le plus proche en nombre de pas.
@@ -116,11 +207,12 @@ to-report chemin-vers-ravitaillement
     set file-attente but-first file-attente
     let case-actuelle last trajet
 
-    ;; Une sortie doit etre rentable. Elle coute environ
-    ;; 2 x distance (avance prelevee a l'aller + trajet de retour) : le point doit contenir
-    ;; plus que cela, sinon on cherche un point plus riche, meme plus loin.
+    ;; Une sortie doit etre rentable (voir le bilan en tete de fichier) : sinon on cherche un
+    ;; point plus riche, meme plus loin. Le trajet inclut la case de depart : n = longueur - 1.
+    ;; L'ancienne regle (stock > 2 x longueur) ignorait la capacite de transport : au-dela de
+    ;; 24 pas, une sortie perdait de la nourriture meme sur un point plein.
     if [type-patch] of case-actuelle = "ravitaillement" and
-       [stock-point] of case-actuelle > 2 * length trajet [
+       sortie-rentable? case-actuelle (length trajet - 1) [
       report trajet
     ]
 
@@ -169,16 +261,18 @@ end
 
 ;; Prendre la quantite disponible dans la limite de la place restante.
 to collecter
-  ;; Pas de reservation du stock au depart. Avec un plafond
-  ;; de 1 sortie par colonie elle n'apporte aucun gain mesure. Elle supprime pourtant les courses
-  ;; perdues : necessaire des que plusieurs humains partent ensemble (iteration 4).
-  ;; Relire le stock a l'arrivee : un autre humain a pu collecter avant.
+  ;; Reservation du stock (voir liberer-reservation) : l'humain peut prendre tout le stock sauf
+  ;; ce que les autres humains ont reserve, donc au moins sa propre reservation.
   let place-disponible max (list 0 (capacite-transport - nourriture-perso))
-  let quantite min (list ([stock-point] of cible-point) place-disponible)
+  let reserve-des-autres [ stock-reserve ] of cible-point - reservation
+  let quantite min (list ([ stock-point ] of cible-point - reserve-des-autres) place-disponible)
+  let ma-reservation reservation
 
   ask cible-point [
     set stock-point stock-point - quantite
+    set stock-reserve stock-reserve - ma-reservation
   ]
+  set reservation 0
 
   set nourriture-perso nourriture-perso + quantite
   set mission "retour"
@@ -207,10 +301,17 @@ to rentrer-a-la-colonie
       set stock-colonie stock-colonie + nourriture-rapportee
     ]
 
+    ;; Bilan de la sortie : depot - avance de depart (= longueur du trajet).
+    let gain-net nourriture-rapportee - length chemin-aller
+    set nb-sorties-terminees nb-sorties-terminees + 1
+    set gain-net-sorties gain-net-sorties + gain-net
+    if gain-net <= 0 [ set nb-sorties-deficitaires nb-sorties-deficitaires + 1 ]
+
     ;; Reinitialiser les variables de sortie pour la prochaine mission.
     set nourriture-perso 0
     set chemin-aller []
     set cible-point nobody
     set mission "colonie"
+    set hidden? true    ;; de retour : compte dans l'etiquette de la colonie
   ]
 end

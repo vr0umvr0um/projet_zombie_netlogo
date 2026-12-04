@@ -1,0 +1,10 @@
+parametre,valeur,simulations,invariants,humains_720,ic95_humains,simulations_avec_zombies,extinctions_humaines,part_immobiles_moyenne_pct,part_immobiles_max_pct,simulations_avec_episode
+Vitesse,0.25,100,True,90.03,1.93,87,0,0.0,0,0
+Vitesse,0.5,100,True,88.02,1.89,95,0,0.0,0,0
+Vitesse,0.75,100,True,85.37,2.05,96,0,0.0,0,0
+Portée,2,100,True,92.79,1.13,90,0,0.0,0,0
+Portée,3,100,True,88.02,1.89,95,0,0.0,0,0
+Portée,5,100,True,80.42,2.34,96,0,0.0,0,0
+Durée de vie,240,100,True,94.5,1.07,9,0,0.0,0,0
+Durée de vie,480,100,True,88.02,1.89,95,0,0.0,0,0
+Durée de vie,720,100,True,84.37,1.9,100,0,0.0,0,0

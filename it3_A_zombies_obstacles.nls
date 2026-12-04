@@ -1,0 +1,42 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; ITERATION 3 - PARTIE A : zombies et obstacles
+;; Responsable : Soumia
+;; On conserve les attaques, la predation et les proies visibles de Vanessa.
+;; La partie C mesure deja les zombies immobiles : pas de nouveau compteur.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;; Un zombie qui attaque n'est pas considere comme bloque.
+to-report zombie-bloque?
+  report zombie-immobile? and not any? proies-visibles distance-contact
+end
+
+;; Chercher un passage proche de la direction souhaitee.
+;; On essaie droite, gauche, puis des virages plus grands, et enfin le demi-tour.
+;; Le zombie avance au maximum une fois, a sa vitesse habituelle.
+to contourner-obstacle
+  let direction-depart heading
+  let passage-trouve? false
+
+  foreach [45 -45 90 -90 135 -135 180] [ angle ->
+    if not passage-trouve? [
+      set heading direction-depart + angle
+      if case-franchissable? patch-ahead vitesse-zombie [
+        fd vitesse-zombie
+        set passage-trouve? true
+      ]
+    ]
+  ]
+
+  ;; S'il est enferme, il reste en place : pas de teleportation a travers un mur.
+  if not passage-trouve? [
+    set heading direction-depart
+  ]
+end
+
+;; Si l'indicateur de C signale un blocage, essayer une autre direction.
+;; On ne remet pas son compteur a zero : C verifiera le deplacement reel.
+to degager-zombie-bloque
+  if zombie-bloque? [
+    contourner-obstacle
+  ]
+end

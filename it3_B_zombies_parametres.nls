@@ -1,0 +1,57 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; ITERATION 3 - PARTIE B : parametres des zombies
+;; Responsable : Amandine
+;;
+;; Objectif : comparer la vitesse, la portee de detection
+;; et la duree de vie, puis justifier les valeurs retenues.
+;;
+;; Methode : un parametre varie a la fois.
+;; 100 simulations par valeur, graines 1 a 100,
+;; 100 humains, 20 zombies, 4 colonies, 30 obstacles.
+;; Chaque simulation dure 720 ticks (30 jours).
+;; Bilan et chiffres : BILAN_IT3_B.md, results/it3_B_remesure.csv.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+globals [
+  reglage-vitesse-zombie   ;; patchs par tick, lu par vitesse-zombie (it2_A) ; 0.5 apres setup
+  ;; immobilite cumulee sur la simulation (experiences it3-vitesse-*, voir accumuler-immobilite)
+  immo-somme-part          ;; somme de part-zombies-immobiles sur les ticks avec zombies
+  immo-ticks-avec-zombies
+  immo-max-part
+]
+
+;; Appelee par setup (apres clear-all, qui remet les globales a 0).
+;; Aucun tirage aleatoire : les tests des iterations precedentes sont inchanges.
+;; La vitesse n'est pas un curseur : les tests n'ont pas a la remettre. Une experience
+;; qui veut une autre vitesse la change APRES setup :
+;;   random-seed behaviorspace-run-number  setup  set reglage-vitesse-zombie 0.25
+;; (setup ne lit pas la vitesse : la graine donne la meme carte quelle que soit la vitesse.)
+to appliquer-parametres-zombies
+  set reglage-vitesse-zombie 0.5
+end
+
+;; Mesure d'immobilite sur toute la simulation, a appeler apres go dans une experience
+;; (meme calcul que tester-it3, it3_C). Sans tirage aleatoire. Remplace l'enregistrement
+;; de part-zombies-immobiles a chaque tick (fichier de 11,5 Mo).
+to accumuler-immobilite
+  if any? zombies [
+    set immo-somme-part immo-somme-part + part-zombies-immobiles
+    set immo-ticks-avec-zombies immo-ticks-avec-zombies + 1
+  ]
+  set immo-max-part max (list immo-max-part part-zombies-immobiles)
+end
+
+;; Part moyenne de zombies immobiles (en %) sur les ticks ou il reste au moins un zombie.
+to-report immobilite-moyenne-pct
+  report ifelse-value (immo-ticks-avec-zombies > 0)
+    [ 100 * immo-somme-part / immo-ticks-avec-zombies ] [ 0 ]
+end
+
+;; Part maximale de zombies immobiles (en %) a un instant de la simulation.
+to-report immobilite-max-pct
+  report 100 * immo-max-part
+end
+
+;; Resultats (BILAN_IT3_B.md) : vitesse 0.5, portee 3, duree de vie 480 ticks.
+;; Seule la duree de vie de 240 ticks echoue au critere de persistance des zombies.
+;; Avec le contournement de la partie A, aucun zombie immobile aux trois vitesses.

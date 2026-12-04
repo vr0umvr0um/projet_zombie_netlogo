@@ -1,0 +1,33 @@
+<experiments><experiment name="verification" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1"><setup>
+clear-all
+appliquer-parametres-zombies
+appliquer-reglage-groupe-adaptatif
+ask patches [ set type-patch "vide" ]
+ask patch 0 1 [ set type-patch "obstacle" ]
+create-zombies 1 [ initialiser-zombie setxy 0 0 set heading 0 avancer-zombie ]
+if any? zombies with [ [type-patch] of patch-here = "obstacle" or abs (distancexy 0 0 - vitesse-zombie) &gt; 0.000001 ] [ error "Echec obstacle simple" ]
+print "Obstacle simple : true (un seul pas, vitesse conservee)"
+ask patch 0 1 [ set type-patch "vide" ]
+foreach [0 90 180 270] [ direction -&gt;
+  ask zombies [
+    setxy 0 0
+    set heading direction
+    if direction = 0 [ set ycor max-pycor + 0.4 ]
+    if direction = 90 [ set xcor max-pxcor + 0.4 ]
+    if direction = 180 [ set ycor min-pycor - 0.4 ]
+    if direction = 270 [ set xcor min-pxcor - 0.4 ]
+    let x-depart xcor
+    let y-depart ycor
+    avancer-zombie
+    if abs (distancexy x-depart y-depart - vitesse-zombie) &gt; 0.000001 [ error "Echec bord" ]
+  ]
+]
+print "Quatre bords : true (avance sans sortir)"
+ask zombies [ setxy 0 0 set heading 0 ]
+ask patch 0 0 [ ask neighbors [ set type-patch "obstacle" ] ]
+repeat 30 [ ask zombies [ avancer-zombie ] ]
+if nb-zombies-sur-obstacle != 0 [ error "Echec enceinte fermee" ]
+print "Enceinte fermee : true (aucune traversee de mur)"
+tester-it3
+tester-it2
+</setup><go>stop</go><metrics><metric>count zombies</metric></metrics><constants /></experiment></experiments>
