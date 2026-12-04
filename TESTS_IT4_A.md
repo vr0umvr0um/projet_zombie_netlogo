@@ -113,13 +113,42 @@ Le bouton Test it4 vérifie le contrat de C. Les tests effacent la simulation en
 Le groupe adaptatif change peu : 92,3 % de survivants, soit +4,1 ± 1,9 points par rapport à l'individuelle.
 
 **À vérifier par Soumia.**
-- [ ] La règle de réduction te convient : du plus grand effectif au plus petit, repli individuel en dessous de 2.
-- [ ] Le résultat est cohérent avec tes cas ciblés.
+- [x] La règle de réduction te convient : du plus grand effectif au plus petit, repli individuel en dessous de 2.
+- [x] Le résultat est cohérent avec tes cas ciblés.
 
 **Suite (même jour) : famine expliquée.** La famine restante ne venait pas du partage du point mais du départ : un groupe de 5 laissait parfois moins d'une journée de vivres, et ceux restés à la colonie mouraient au repas suivant. Correction : `vivres-a-laisser` (`it1_B`), utilisée par `chemin-pour-groupe` (budget du groupe) et par la sortie individuelle. Groupe fixe de 5 sur 100 graines : 96,6 % de survivants, 0,2 mort de famine, 1 effondrement sur 100. Détail de la mesure dans `REPARTITION_IT4.md`.
 
 Cas ajouté dans `tests/it4_A_cas_groupes.xml` : 40 habitants, stock 13 → personne ne part ; stock 14 → une sortie individuelle part.
 
-- [ ] À vérifier par Soumia : le budget du groupe (`budget` dans `chemin-pour-groupe`) et la clé du cache, qui inclut maintenant les vivres à laisser.
+- [x] À vérifier par Soumia : le budget du groupe (`budget` dans `chemin-pour-groupe`) et la clé du cache, qui inclut maintenant les vivres à laisser.
 
 **À noter pour les tests.** Lancé sans interface, une erreur dans le `setup` d'une expérience BehaviorSpace n'affiche rien : le test s'arrête sans message. Il faut donc vérifier que la dernière ligne attendue s'affiche bien (ici « Stock pour un seul membre : sortie individuelle : true »).
+
+## Validation par Soumia (4 décembre 2026)
+
+Relecture de `decider-sortie-groupe`, `chemin-pour-groupe`, `vivres-a-laisser` et `liberer-reservation`, puis exécution avec NetLogo 7.0.4 sans interface.
+
+**Réduction du groupe : validée.**
+- L'ordre est le bon : effectif voulu, puis un de moins, jusqu'à 2 ; on garde le plus grand effectif possible, pas le plus petit.
+- Un effectif est refusé pour deux raisons : la colonie ne peut pas le nourrir, ou le point ne peut pas servir chaque membre de façon rentable. Les deux cas réduisent bien le groupe.
+- En dessous de 2, le repli passe par `decider-sortie-individuelle`, avec les mêmes contrôles que la stratégie individuelle (seuil, plafond de sorties, vivres à laisser pour 1 partant).
+- Les membres ne sont tirés qu'une fois le trajet trouvé : aucune graine n'est consommée par les essais.
+
+**Budget et cache : validés.**
+- `budget = stock - vivres-a-laisser (effectif)` compte bien les habitants présents, celui qui décide compris, moins les partants. Un budget négatif arrête la recherche dès la case de départ.
+- La clé du cache `(case, effectif, stock, vivres à laisser)` détermine exactement le budget. Les stocks libres des points ne font que baisser pendant le tick, sauf quand une réservation est rendue, et `liberer-reservation` vide alors le cache. Le cache ne change donc aucun résultat.
+- Les vivres à laisser doivent bien être dans la clé : à stock égal, si des habitants meurent ou partent dans le même tick, le budget augmente et un groupe peut devenir possible (cas D ci-dessous).
+- Remarque mineure, sans effet sur les résultats : `vivres-a-laisser` est calculé deux fois par essai (clé du cache, puis dans `chemin-pour-groupe`). Mettre le budget lui-même dans la clé suffirait.
+
+**Exécutions.**
+- `tests/it4_A_cas_groupes.xml` (`cas-groupes`) : les 8 lignes vraies, jusqu'à « Vivres a laisser : depart refuse a 13, sortie seule a 14 : true ».
+- `tests/it4_A_verification.xml` (`verification`) : aucune ligne fausse (tester-it4, tester-it3, tester-it2).
+- Nouveau fichier `tests/it4_A_validation_soumia.xml` (`validation-soumia`), 4 cas vrais :
+  - A. 5 présents, stock 18 : groupe réduit à 4 (le plus grand finançable), 16 unités prélevées.
+  - B. Point à 30 unités libres à 3 pas : 30 / 5 = 6 n'est pas rentable, 30 / 4 = 7 l'est, groupe de 4.
+  - C. 10 présents, taille 3, stock 13 : sans les vivres, 3 membres partiraient ; avec, groupe de 2.
+  - D. 40 présents, stock 13 : échec mis en cache avec 9,5 de vivres ; même tick, 20 présents, même stock : le groupe de 2 part bien.
+
+```sh
+netlogo-headless --model Projet_zombies_base.nlogox --setup-file tests/it4_A_validation_soumia.xml --experiment validation-soumia --threads 1 --table /tmp/validation_soumia.csv
+```
