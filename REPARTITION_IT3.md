@@ -155,8 +155,8 @@ Tests relancés sans interface sur `iteration3` : `tester-it1` (identique à la 
 - **Immobilité : 0 % partout**, en moyenne comme au pire instant, et aucun épisode, aux trois vitesses (avant le contournement : jusqu'à 100 % au pire instant à 0,25, épisodes dans 54 simulations sur 100). La question « seuil moyen ou maximal » de son bilan ne se pose plus avec le nouveau déplacement.
 - La ligne de référence (0,5 / 3 / 480) est identique, graine par graine, à la stratégie individuelle de `it4-comparaison`.
 
-- [ ] Amandine : reprendre ces chiffres dans `BILAN_IT3_B.md` (tableaux « Comparaison » et « Immobilité »).
+- [x] Amandine : reprendre ces chiffres dans `BILAN_IT3_B.md` (tableaux « Comparaison » et « Immobilité »).
 
 **Autres remarques.**
-- [ ] Les trois expériences `it3-vitesse-*` sont identiques : la vitesse se change à la main dans `vitesse-zombie`. Pour qu'elles se relancent telles quelles, il faudrait un curseur ou une variable globale.
-- [ ] `results/it3_immobilite_vitesse_05.csv` fait 11,5 Mo (une ligne par tick) : à remplacer par un résumé ou à ne plus versionner.
+- [x] Les trois expériences `it3-vitesse-*` sont identiques : la vitesse se change à la main dans `vitesse-zombie`. Pour qu'elles se relancent telles quelles, il faudrait un curseur ou une variable globale. **Fait (Amandine)** : variable globale `reglage-vitesse-zombie`, mise à 0,5 par `setup` et changée après `setup` par chaque expérience ; sorties des tests inchangées.
+- [x] `results/it3_immobilite_vitesse_05.csv` fait 11,5 Mo (une ligne par tick) : à remplacer par un résumé ou à ne plus versionner. **Fait (Amandine)** : les trois tables tick par tick (17 Mo) sont retirées ; résumé dans `results/it3_immobilite_avant_contournement.csv` ; les expériences `it3-vitesse-*` donnent la moyenne et le maximum d'immobilité par simulation. L'expérience `it3-immobilite-vitesse-05` est supprimée.
