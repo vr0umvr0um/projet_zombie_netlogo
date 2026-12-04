@@ -1,5 +1,7 @@
 <experiments><experiment name="cas-groupes" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1"><setup>
 clear-all
+appliquer-parametres-zombies
+appliquer-reglage-groupe-adaptatif
 set strategie "groupe fixe"
 set taille-groupe 3
 set s-min 80

@@ -1,0 +1,4 @@
+vitesse,simulations,part_immobiles_moyenne_pct,part_immobiles_max_pct,simulations_avec_episode,source
+0.25,100,0.07244,100.0,54,"it3-immobilite (29 nov.-1er dec. 2026, deplacement avant le contournement de 3A)"
+0.5,100,0.01384,16.67,15,"it3-immobilite (29 nov.-1er dec. 2026, deplacement avant le contournement de 3A)"
+0.75,100,0.00454,33.33,8,"it3-immobilite (29 nov.-1er dec. 2026, deplacement avant le contournement de 3A)"

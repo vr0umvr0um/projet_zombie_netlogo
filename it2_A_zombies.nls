@@ -102,7 +102,7 @@ end
 
 ;; Parametres fixes du zombie, regroupes ici pour etre modifies (ou mis en slider) au meme endroit
 to-report vitesse-zombie     ;; patchs par tick (un humain fait 1 patch par tick)
-  report 0.5
+  report reglage-vitesse-zombie   ;; 0.5, fixee par setup (appliquer-parametres-zombies, it3_B)
 end
 
 to-report distance-contact   ;; distance d'attaque, en patchs

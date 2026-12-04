@@ -96,5 +96,5 @@ En stratégie individuelle, la règle change 4 graines sur 100 (88,15 → 88,02 
 **Points restants.**
 - [x] Famine du groupe fixe : cause mesurée et corrigée (vivres à laisser, voir plus haut).
 - [ ] La conclusion « groupe fixe meilleur » dépend de cette règle : à justifier dans le rapport, avec la contrepartie (chaque membre rapporte trois fois moins).
-- [ ] Le groupe adaptatif est le seul écart significatif ; le rayon de repérage (3) n'a pas été balayé (Amandine).
+- [x] Le groupe adaptatif est le seul écart significatif ; le rayon de repérage (3) n'a pas été balayé (Amandine). **Balayé (Amandine, `BILAN_IT4_B.md`, expérience `it4-B-rayon`)** : la survie passe de 88,0 % (rayon 0, identique à l'individuelle) à 92,2 % (rayon 3) et 97,4 % (rayon 8), au prix de la nourriture rapportée par humain. Rayon 3 gardé par défaut ; choix à trancher en équipe.
 - [ ] Lancé sans interface, une erreur dans le `setup` d'une expérience de test ne s'affiche pas : vérifier que la dernière ligne attendue est bien affichée.
