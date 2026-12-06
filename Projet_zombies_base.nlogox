@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <model version="NetLogo 7.0.4" snapToGrid="true">
   <code><![CDATA[;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; SQUELETTE - Projet colonies / zombies (TP5)
-;; Structure et commentaires fournis ; la logique est a ecrire (cf. TODO).
+;; Projet colonies / zombies (TP5) - fichier principal
+;; Iterations 1 (environnement / humain) et 2 (humain / zombie) ecrites et verifiees.
 ;; Question : quelle strategie de ravitaillement influence la
 ;; proportion de survivants apres 30 jours (720 ticks) ?
 ;; Proie-predateur : nourriture = herbe, humains = proies, zombies = predateurs.
@@ -15,6 +15,12 @@ __includes [
   "it2_A_zombies.nls"
   "it2_B_infection_defense.nls"
   "it2_C_indicateurs_tests.nls"
+  "it3_A_zombies_obstacles.nls"
+  "it3_B_zombies_parametres.nls"
+  "it3_C_indicateurs_tests.nls"
+  "it4_A_groupe_fixe.nls"
+  "it4_B_groupe_adaptatif.nls"
+  "it4_C_comparaison_tests.nls"
 ]
 
 ;; Developpement par iterations :
@@ -55,6 +61,8 @@ patches-own [
   type-patch               ;; "vide", "obstacle" ou "ravitaillement"
   stock-point              ;; nourriture disponible (points de ravitaillement)
   stock-max-point          ;; stock de depart, borne de la regeneration lente
+  stock-reserve            ;; part du stock reservee par les humains en route vers ce point (it1_B)
+  passages-zombies         ;; carte de densite : zombies cumules sur ce patch depuis setup (it3_C)
 ]
 
 colonies-own [
@@ -71,10 +79,15 @@ humains-own [
   cible-point              ;; patch de ravitaillement vise
   chemin-aller             ;; liste des patches parcourus, rejoue a l'envers au retour
   groupe-id                ;; -1 = seul ; sinon identifiant du groupe (strategies de groupe)
+  dernier-tick-groupe       ;; it4_A : un seul deplacement commun par tick
+  reservation              ;; quantite reservee sur cible-point pendant l'aller (it1_B), 0 sinon
+  mission-precedente       ;; mission au tick precedent, 0 avant la premiere mesure (it4_C, indicateurs)
 ]
 
 zombies-own [
   age-zombie               ;; ticks depuis la transformation, compare a duree-vie-zombie
+  position-ancre           ;; (list xcor ycor) d'ou le zombie n'est pas sorti, 0 avant la premiere mesure (it3_C)
+  ticks-sans-bouger        ;; ticks passes pres de position-ancre sans proie au contact (it3_C, zombie-immobile?)
 ]
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -98,9 +111,12 @@ to setup
   setup-colonies
   setup-humains
   setup-zombies
+  appliquer-parametres-zombies          ;; vitesse des zombies (it3_B), sans tirage aleatoire
+  appliquer-reglage-groupe-adaptatif    ;; rayon de reperage (it4_B), sans tirage aleatoire
 
   set nb-humains-initial count humains
   set nb-zombies-initial count zombies
+  actualiser-affichage-colonies
   reset-ticks
 end
 
@@ -115,7 +131,10 @@ to go
   regenerer-points
   ask humains [ humain-agir ]
   ask zombies [ zombie-agir ]
+  mesurer-zombies-it3             ;; mesures seulement, sans tirage aleatoire (it3_C)
+  mesurer-humains-it4             ;; idem : departs, retours, retours infectes, groupes (it4_C)
   if (ticks mod ticks-par-jour) = 0 [ evenements-journaliers ]
+  actualiser-affichage-colonies   ;; affichage seulement (it1_A)
 
   tick
 end
@@ -135,11 +154,17 @@ end
     <view x="368" wrappingAllowedX="false" y="10" frameRate="30.0" minPycor="-16" height="434" showTickCounter="true" patchSize="13.0" fontSize="10" wrappingAllowedY="false" width="434" tickCounterLabel="ticks" maxPycor="16" updateMode="1" maxPxcor="16" minPxcor="-16"></view>
     <button x="10" y="20" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="100" display="Initialisation">setup</button>
     <button x="10" y="70" height="40" disableUntilTicks="false" forever="true" kind="Observer" width="101" display="Simulation">go-visuel</button>
-    <button x="10" y="475" height="35" disableUntilTicks="false" forever="true" kind="Observer" width="100" display="Test it1">tester-it1-pas</button>
-    <button x="115" y="475" height="35" disableUntilTicks="false" forever="true" kind="Observer" width="100" display="Test it2">tester-it2-pas</button>
+    <button x="10" y="475" height="35" disableUntilTicks="false" forever="true" kind="Observer" width="80" display="Test it1">tester-it1-pas</button>
+    <button x="95" y="475" height="35" disableUntilTicks="false" forever="true" kind="Observer" width="80" display="Test it2">tester-it2-pas</button>
+    <button x="180" y="475" height="35" disableUntilTicks="false" forever="true" kind="Observer" width="80" display="Test it3">tester-it3-pas</button>
+    <button x="265" y="475" height="35" disableUntilTicks="false" forever="true" kind="Observer" width="80" display="Test it4">tester-it4-pas</button>
     <slider x="815" step="0.01" y="20" max="1" width="250" display="delai-tick" height="50" min="0" direction="Horizontal" default="0.05" variable="delai-tick" units="s"></slider>
     <monitor x="815" precision="0" y="80" height="60" fontSize="11" width="250" display="Temps simulé">(word "jour " floor (ticks / ticks-par-jour) " , heure " (ticks mod ticks-par-jour))</monitor>
     <monitor x="815" precision="0" y="150" height="60" fontSize="11" width="250" display="Test en cours">progression-test</monitor>
+    <monitor x="815" precision="0" y="220" height="60" fontSize="11" width="120" display="Zombies immobiles">nb-zombies-immobiles</monitor>
+    <monitor x="945" precision="0" y="220" height="60" fontSize="11" width="120" display="Zombies sur obstacle">nb-zombies-sur-obstacle</monitor>
+    <monitor x="815" precision="0" y="290" height="60" fontSize="11" width="120" display="Sorties de groupe">nb-departs-groupes</monitor>
+    <monitor x="945" precision="0" y="290" height="60" fontSize="11" width="120" display="Retours infectes">nb-retours-infectes</monitor>
     <chooser x="10" y="120" height="60" variable="strategie" current="0" width="150" display="strategie">
       <choice type="string" value="individuelle"></choice>
       <choice type="string" value="groupe fixe"></choice>
@@ -174,6 +199,8 @@ end
     <slider x="625" step="0.005" y="935" max="0.2" width="250" display="taux-naissance" height="50" min="0" direction="Horizontal" default="0.01" variable="taux-naissance"></slider>
     <slider x="365" step="10" y="995" max="500" width="250" display="seuil-naissance" height="50" min="0" direction="Horizontal" default="80.0" variable="seuil-naissance"></slider>
     <slider x="625" step="1" y="995" max="20" width="250" display="taille-groupe" height="50" min="1" direction="Horizontal" default="5.0" variable="taille-groupe"></slider>
+    <slider x="365" step="0.025" y="1055" max="1" width="250" display="proba-mort-attaque" height="50" min="0" direction="Horizontal" default="0.1" variable="proba-mort-attaque"></slider>
+    <slider x="625" step="12" y="1055" max="480" width="250" display="gain-attaque-zombie" height="50" min="0" direction="Horizontal" default="48.0" variable="gain-attaque-zombie" units="ticks"></slider>
     <plot x="15" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="Effectifs" y="520" xMin="0.0" height="320" legend="true" xMax="10.0" yMin="0.0" width="340" xAxis="Temps (ticks)" display="Humains et zombies (proie-predateur)">
       <setup></setup>
       <update></update>
@@ -184,6 +211,10 @@ end
       <pen interval="1.0" mode="0" display="zombies" color="-2674135" legend="true">
         <setup></setup>
         <update>plot count zombies</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="infectes" color="-955883" legend="true">
+        <setup></setup>
+        <update>plot nb-infectes</update>
       </pen>
     </plot>
     <plot x="15" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="Nourriture" y="850" xMin="0.0" height="190" legend="true" xMax="10.0" yMin="0.0" width="340" xAxis="Temps (ticks)" display="Stocks de nourriture">
@@ -210,6 +241,14 @@ Quelle strategie de ravitaillement (individuelle, groupe fixe, groupe adaptatif)
 - Agents : humains, zombies, colonies. Patches : points de ravitaillement, obstacles.
 - Proie-predateur : nourriture = herbe, humains = proies, zombies = predateurs.
 - 1 tick = 1 heure. 1 patch = distance parcourue par un humain en 1 tick.
+
+## Lecture de la carte
+
+- Maison : colonie. Etiquette : nombre d'humains de la colonie (presents et en sortie), infectes entre parentheses, puis stock. Bleu quand le stock atteint s-min, bleu fonce en dessous, noir a zero, gris sans habitant.
+- Les humains presents a la colonie sont caches (ils sont comptes dans l'etiquette) ; seuls les humains en sortie sont visibles : bleu ciel (sains), orange (infectes). La somme des etiquettes est egale au moniteur "Humains vivants".
+- La colonie protege ses habitants : un zombie ne voit et n'attaque que les humains en sortie (TP5 : l'humain se defend pendant son deplacement).
+- Zombies : violet, meme taille que les humains.
+- Patches : vert (ravitaillement, plus sombre quand le stock baisse, noir vide), gris (obstacle).
 
 ## Parametres (valeurs provisoires, a fixer par essais)
 
@@ -1057,7 +1096,8 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
   </linkShapes>
   <experiments>
     <experiment name="it1-stabilite" repetitions="20" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="720">
-      <setup>setup</setup>
+      <setup>random-seed behaviorspace-run-number
+setup</setup>
       <go>go</go>
       <metrics>
         <metric>invariants-ok?</metric>
@@ -1075,7 +1115,8 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
       </constants>
     </experiment>
     <experiment name="it1-reglage-taux-naissance" repetitions="10" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="720">
-      <setup>setup</setup>
+      <setup>random-seed behaviorspace-run-number
+setup</setup>
       <go>go</go>
       <metrics>
         <metric>proportion-survivants</metric>
@@ -1099,7 +1140,8 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
       </constants>
     </experiment>
     <experiment name="it2-courbes" repetitions="20" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="720">
-      <setup>setup</setup>
+      <setup>random-seed behaviorspace-run-number
+setup</setup>
       <go>go</go>
       <metrics>
         <metric>count humains</metric>
@@ -1109,6 +1151,7 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
         <metric>nb-transformations</metric>
         <metric>nb-zombies-detruits</metric>
         <metric>nb-morts-infection</metric>
+        <metric>nb-morts-attaque</metric>
       </metrics>
       <constants>
         <enumeratedValueSet variable="nb-zombies">
@@ -1116,6 +1159,414 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
         </enumeratedValueSet>
         <enumeratedValueSet variable="nb-obstacles">
           <value value="0"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="it2-calibration-defense" repetitions="100" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="720">
+      <setup>random-seed (((behaviorspace-run-number - 1) mod 100) + 1)
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>count humains</metric>
+        <metric>count zombies</metric>
+        <metric>invariants-ok?</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="nb-zombies">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-obstacles">
+          <value value="0"></value>
+          <value value="30"></value>
+        </enumeratedValueSet>
+        <steppedValueSet variable="proba-defense" first="0" step="0.025" last="0.5"></steppedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="it3-courbes" repetitions="20" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="720">
+      <setup>random-seed behaviorspace-run-number
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>count humains</metric>
+        <metric>count zombies</metric>
+        <metric>nb-zombies-immobiles</metric>
+        <metric>nb-zombies-sur-obstacle</metric>
+        <metric>invariants-ok?</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="nb-zombies">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-obstacles">
+          <value value="30"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="it3-densite" repetitions="20" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="720">
+      <setup>random-seed behaviorspace-run-number
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>carte-densite-zombies</metric>
+        <metric>carte-types</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="nb-zombies">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-obstacles">
+          <value value="30"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="it4-comparaison" repetitions="100" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="720">
+      <setup>random-seed (((behaviorspace-run-number - 1) mod 100) + 1)
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>invariants-ok?</metric>
+        <metric>count humains</metric>
+        <metric>proportion-survivants</metric>
+        <metric>nb-morts-attaque</metric>
+        <metric>nb-morts-famine</metric>
+        <metric>nb-morts-infection</metric>
+        <metric>nb-transformations</metric>
+        <metric>count zombies</metric>
+        <metric>nb-departs</metric>
+        <metric>nb-departs-groupes</metric>
+        <metric>nb-retours</metric>
+        <metric>nb-retours-infectes</metric>
+        <metric>nourriture-par-sortie</metric>
+        <metric>taille-max-groupe-observee</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="strategie">
+          <value value="&quot;individuelle&quot;"></value>
+          <value value="&quot;groupe fixe&quot;"></value>
+          <value value="&quot;groupe adaptatif&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="taille-groupe">
+          <value value="5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-zombies">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-obstacles">
+          <value value="30"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="it3-vitesse-05" repetitions="100" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="720">
+      <setup>random-seed behaviorspace-run-number
+setup
+set reglage-vitesse-zombie 0.5</setup>
+      <go>go
+if not invariants-ok? [
+  error (word "Invariant viole : " liste-invariants-violes)
+]
+accumuler-immobilite</go>
+      <exitCondition><![CDATA[ticks >= 720]]></exitCondition>
+      <metrics>
+        <metric>vitesse-zombie</metric>
+        <metric>count humains</metric>
+        <metric>count zombies</metric>
+        <metric>proportion-survivants</metric>
+        <metric>part-famine</metric>
+        <metric>nb-morts-attaque</metric>
+        <metric>nb-morts-infection</metric>
+        <metric>nb-transformations</metric>
+        <metric>part-zombies-immobiles</metric>
+        <metric>immobilite-moyenne-pct</metric>
+        <metric>immobilite-max-pct</metric>
+        <metric>nb-sorties-terminees</metric>
+        <metric>gain-moyen-sortie</metric>
+        <metric>invariants-ok?</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="nb-humains">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-zombies">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-colonies">
+          <value value="4"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-obstacles">
+          <value value="30"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-points-ravitaillement">
+          <value value="16"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="stock-initial-colonie">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="stock-initial-point">
+          <value value="150"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="regeneration-point">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="s-min">
+          <value value="80"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="capacite-transport">
+          <value value="50"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="portee-detection">
+          <value value="3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="duree-vie-zombie">
+          <value value="480"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="proba-defense">
+          <value value="0.125"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="proba-infection">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="proba-mort-infection">
+          <value value="0.3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="delai-transformation">
+          <value value="48"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="proba-mort-attaque">
+          <value value="0.1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="gain-attaque-zombie">
+          <value value="48"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="consommation-jour">
+          <value value="0.25"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="taux-naissance">
+          <value value="0.01"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="seuil-naissance">
+          <value value="80"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="it3-vitesse-025" repetitions="100" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="720">
+      <setup>random-seed behaviorspace-run-number
+setup
+set reglage-vitesse-zombie 0.25</setup>
+      <go>go
+if not invariants-ok? [
+  error (word "Invariant viole : " liste-invariants-violes)
+]
+accumuler-immobilite</go>
+      <exitCondition><![CDATA[ticks >= 720]]></exitCondition>
+      <metrics>
+        <metric>vitesse-zombie</metric>
+        <metric>count humains</metric>
+        <metric>count zombies</metric>
+        <metric>proportion-survivants</metric>
+        <metric>part-famine</metric>
+        <metric>nb-morts-attaque</metric>
+        <metric>nb-morts-infection</metric>
+        <metric>nb-transformations</metric>
+        <metric>part-zombies-immobiles</metric>
+        <metric>immobilite-moyenne-pct</metric>
+        <metric>immobilite-max-pct</metric>
+        <metric>nb-sorties-terminees</metric>
+        <metric>gain-moyen-sortie</metric>
+        <metric>invariants-ok?</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="nb-humains">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-zombies">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-colonies">
+          <value value="4"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-obstacles">
+          <value value="30"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-points-ravitaillement">
+          <value value="16"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="stock-initial-colonie">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="stock-initial-point">
+          <value value="150"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="regeneration-point">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="s-min">
+          <value value="80"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="capacite-transport">
+          <value value="50"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="portee-detection">
+          <value value="3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="duree-vie-zombie">
+          <value value="480"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="proba-defense">
+          <value value="0.125"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="proba-infection">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="proba-mort-infection">
+          <value value="0.3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="delai-transformation">
+          <value value="48"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="proba-mort-attaque">
+          <value value="0.1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="gain-attaque-zombie">
+          <value value="48"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="consommation-jour">
+          <value value="0.25"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="taux-naissance">
+          <value value="0.01"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="seuil-naissance">
+          <value value="80"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="it3-vitesse-075" repetitions="100" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="720">
+      <setup>random-seed behaviorspace-run-number
+setup
+set reglage-vitesse-zombie 0.75</setup>
+      <go>go
+if not invariants-ok? [
+  error (word "Invariant viole : " liste-invariants-violes)
+]
+accumuler-immobilite</go>
+      <exitCondition><![CDATA[ticks >= 720]]></exitCondition>
+      <metrics>
+        <metric>vitesse-zombie</metric>
+        <metric>count humains</metric>
+        <metric>count zombies</metric>
+        <metric>proportion-survivants</metric>
+        <metric>part-famine</metric>
+        <metric>nb-morts-attaque</metric>
+        <metric>nb-morts-infection</metric>
+        <metric>nb-transformations</metric>
+        <metric>part-zombies-immobiles</metric>
+        <metric>immobilite-moyenne-pct</metric>
+        <metric>immobilite-max-pct</metric>
+        <metric>nb-sorties-terminees</metric>
+        <metric>gain-moyen-sortie</metric>
+        <metric>invariants-ok?</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="nb-humains">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-zombies">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-colonies">
+          <value value="4"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-obstacles">
+          <value value="30"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-points-ravitaillement">
+          <value value="16"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="stock-initial-colonie">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="stock-initial-point">
+          <value value="150"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="regeneration-point">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="s-min">
+          <value value="80"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="capacite-transport">
+          <value value="50"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="portee-detection">
+          <value value="3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="duree-vie-zombie">
+          <value value="480"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="proba-defense">
+          <value value="0.125"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="proba-infection">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="proba-mort-infection">
+          <value value="0.3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="delai-transformation">
+          <value value="48"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="proba-mort-attaque">
+          <value value="0.1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="gain-attaque-zombie">
+          <value value="48"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="consommation-jour">
+          <value value="0.25"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="taux-naissance">
+          <value value="0.01"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="seuil-naissance">
+          <value value="80"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="it4-B-rayon" repetitions="700" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="720">
+      <setup>random-seed (((behaviorspace-run-number - 1) mod 100) + 1)
+setup
+;; runs 1-100 : rayon 0 ; 101-200 : 1 ; ... ; 601-700 : 12 (graines 1 a 100 a chaque rayon)
+set reglage-rayon-reperage item floor ((behaviorspace-run-number - 1) / 100) [0 1 2 3 5 8 12]</setup>
+      <go>go</go>
+      <metrics>
+        <metric>invariants-ok?</metric>
+        <metric>rayon-reperage</metric>
+        <metric>count humains</metric>
+        <metric>proportion-survivants</metric>
+        <metric>nb-morts-attaque</metric>
+        <metric>nb-morts-famine</metric>
+        <metric>nb-morts-infection</metric>
+        <metric>nb-transformations</metric>
+        <metric>count zombies</metric>
+        <metric>nb-departs</metric>
+        <metric>nb-departs-groupes</metric>
+        <metric>nb-retours</metric>
+        <metric>nb-retours-infectes</metric>
+        <metric>nourriture-par-sortie</metric>
+        <metric>taille-max-groupe-observee</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="strategie">
+          <value value="&quot;groupe adaptatif&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="taille-groupe">
+          <value value="5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-zombies">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="nb-obstacles">
+          <value value="30"></value>
         </enumeratedValueSet>
       </constants>
     </experiment>

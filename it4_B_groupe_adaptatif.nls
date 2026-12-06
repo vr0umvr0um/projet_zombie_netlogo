@@ -1,0 +1,52 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; ITERATION 4 - PARTIE B : strategie "groupe adaptatif"
+;; Responsable : Amandine
+;; TP5 : "un groupe ajuste sa taille en fonction du nombre de zombies repere autour de la colonie."
+;; Reglages de test : strategie = "groupe adaptatif", nb-zombies = 20, nb-obstacles = 30.
+;;
+;; Regle proposee : un humain plus un par zombie repere, avec deux plafonds.
+;; La formation et le deplacement du groupe sont ceux de la partie A (decider-sortie-groupe,
+;; deplacer-groupe) : seule la taille change.
+;;
+;; Branchements realises dans les fichiers d'Amandine :
+;;  - dans detecter-et-defendre (it2_B), remplacer proba-defense par proba-defense-effective
+;;    (it4_C) : defense collective. Sans groupe, la valeur est exactement proba-defense : aucun
+;;    resultat ne change pour la strategie individuelle ;
+;;  - dans decider-sortie (it1_B), remplacer le plafond ecrit en dur (plafond-sorties 1) par
+;;    sortie-autorisee? (it4_C), et brancher decider-sortie-groupe (it4_A).
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+globals [
+  reglage-rayon-reperage   ;; lu par rayon-reperage ; portee-detection apres setup
+]
+
+;; Rayon autour de la colonie dans lequel les zombies sont reperes (en patches).
+;; Valeur par defaut : portee-detection (3), fixee par setup. Balayage : experience
+;; it4-B-rayon (BILAN_IT4_B.md), qui change le reglage APRES setup :
+;;   setup  set reglage-rayon-reperage 5
+to-report rayon-reperage
+  report reglage-rayon-reperage
+end
+
+;; Appelee par setup (apres clear-all). Aucun tirage aleatoire.
+to appliquer-reglage-groupe-adaptatif
+  set reglage-rayon-reperage portee-detection
+end
+
+;; Zombies reperes autour de la colonie c. Attention : les zombies n'attaquent pas dans la colonie
+;; (proies-visibles, it2_A), c'est un indice de danger pour la sortie, pas pour la colonie.
+to-report zombies-reperes [ c ]
+  report [ count zombies in-radius rayon-reperage ] of c
+end
+
+;; Un humain plus un par zombie repere autour de la colonie.
+;; La taille est limitee par le curseur taille-groupe et par les humains disponibles.
+;; Aucun humain disponible : taille 0. La formation effective appartient a la partie A.
+;; Regle a comparer par simulation avant de la retenir definitivement.
+to-report taille-groupe-adaptative [ c ]
+  let disponibles count humains with [
+    colonie-origine = c and mission = "colonie" and groupe-id = -1
+  ]
+  let taille-voulue 1 + zombies-reperes c
+  report min (list taille-voulue taille-groupe disponibles)
+end

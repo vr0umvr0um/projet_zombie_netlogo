@@ -9,7 +9,7 @@ Les dates ci-dessous sont une proposition à ajuster selon vos disponibilités.
 - **Trois parties (A, B, C) par itération**, travaillées en parallèle, une par personne, chacune dans son fichier `.nls`.
 - **Séance d'assemblage** à la fin de chaque itération : on fusionne, on compile, on vérifie les critères de sortie, puis on répartit l'itération suivante.
 - **On ne passe pas à l'itération suivante** tant que les critères de sortie ne sont pas tous vérifiés.
-- **Rotation conseillée** : changez de lettre (A, B, C) d'une itération à l'autre. Chacun doit comprendre tout le modèle pour l'oral.
+- **Répartition fixe** : chaque personne garde la même lettre (A, B, C) à chaque itération (décision de l'équipe : Soumia A, Amandine B, Vanessa C). Pour que chacune comprenne tout le modèle pour l'oral, une relecture croisée précède chaque assemblage.
 
 | It. | Paire testée | Agents actifs | Dates | Sorties attendues |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ Les fichiers des itérations 3 à 5 sont créés au début de chaque itération.
 Le code des parties A et B est écrit, assemblé et testé (`tester-it2`).
 
 **Critères de sortie** :
-1. `proba-infection = 0` : aucune infection. `proba-defense = 1` : aucun humain infecté et zombies détruits. `proba-defense = 0` et `proba-infection = 1` : infection à chaque contact.
+1. `proba-infection = 0` : aucune infection. `proba-defense = 1` : aucun humain infecté et zombies détruits. `proba-defense = 0` et `proba-infection = 1` : infection à chaque contact. Prédation : `proba-mort-attaque = 1` (sans défense) : humain tué à chaque contact et zombie nourri (son âge recule de `gain-attaque-zombie`). Un humain à la colonie n'est jamais attaqué (la colonie protège ses habitants). Chaque scénario part d'une graine fixe.
 2. Un infecté meurt ou se transforme après `delai-transformation` ; la part qui meurt est proche de `proba-mort-infection` (20 graines).
 3. `invariants-ok?` est vrai ; avec `nb-zombies = 0`, aucune infection (retour à l'état de l'itération 1).
 4. Un agent tué n'agit plus ensuite, sans erreur d'exécution.
@@ -68,23 +68,27 @@ Le code des parties A et B est écrit, assemblé et testé (`tester-it2`).
 
 ## Itération 3 - environnement / zombie
 
-**Réglages de test** : `nb-obstacles` normal, tous les agents présents.
+**Réglages de test** : `nb-obstacles = 30` (valeur par défaut), `nb-zombies = 20`, tous les agents présents. `proba-defense = 0,125` a été recalibrée avec 0 et 30 obstacles (`it2-calibration-defense`, critère rempli depuis que la colonie protège ses habitants) ; `analyse/validation_reglages.py` donne l'effet de chaque curseur, dont `portee-detection` et `duree-vie-zombie`, à reprendre pour la partie B.
 
-| Partie | Contenu prévu |
-|---|---|
-| A | Déplacement des zombies autour des obstacles et des bords (aucun zombie ne reste bloqué) |
-| B | Durée de vie, vitesse et portée de détection des zombies ; réglage de leur effectif |
-| C | Indicateurs spatiaux (carte de densité des zombies), invariant « aucun zombie sur un obstacle », courbes |
+| Partie | Fichier | Contenu |
+|---|---|---|
+| A | `it3_A_zombies_obstacles.nls` | déplacement des zombies autour des obstacles et des bords (aucun zombie ne reste bloqué) |
+| B | `it3_B_zombies_parametres.nls` | durée de vie, vitesse et portée de détection des zombies ; réglage de leur effectif |
+| C | `it3_C_indicateurs_tests.nls` | indicateurs spatiaux (carte de densité des zombies), invariant « aucun zombie sur un obstacle », `tester-it3`, courbes |
+
+Parties A, B et C écrites ; `tester-it3` vrai. Paramètres de B remesurés avec le nouveau déplacement : conclusions confirmées (voir `REPARTITION_IT3.md`, « Relecture »).
 
 **Critères de sortie** : aucun zombie sur un obstacle ni hors carte ; moins de 5 % de zombies immobiles ; 20 graines du modèle complet sans erreur ; vitesse, portée et durée de vie des zombies fixées et justifiées.
 
 ## Itération 4 - stratégies de groupe
 
-| Partie | Contenu prévu |
-|---|---|
-| A | Groupe fixe : constitution aléatoire, trajet commun, retour commun |
-| B | Groupe adaptatif : taille selon les zombies repérés autour de la colonie |
-| C | Défense collective, plafond de sorties, indicateurs de comparaison (infections introduites au retour, nourriture par sortie, nombre de sorties) |
+| Partie | Fichier | Contenu |
+|---|---|---|
+| A | `it4_A_groupe_fixe.nls` | groupe fixe : constitution aléatoire, trajet commun, retour commun |
+| B | `it4_B_groupe_adaptatif.nls` | groupe adaptatif : taille selon les zombies repérés autour de la colonie ; branchements dans `it1_B` et `it2_B` |
+| C | `it4_C_comparaison_tests.nls` | défense collective, plafond de sorties, indicateurs de comparaison (infections introduites au retour, nourriture par sortie, nombre de sorties), invariants des groupes, `tester-it4` |
+
+Branche `iteration4` (depuis `iteration3`, fusionnée à nouveau le 2 décembre). Parties A, B et C écrites ; `tester-it4` vrai. Détails dans `REPARTITION_IT4.md`.
 
 **Critères de sortie** : avec `taille-groupe = 1`, le groupe fixe donne les mêmes résultats que la stratégie individuelle (comparer sur 20 graines) ; le groupe se déplace et se défend ensemble ; invariants vrais pour les trois stratégies.
 
@@ -118,7 +122,10 @@ Indépendante du code, à avancer dès l'itération 1 par la personne la plus li
 ## Contrats entre parties
 
 - `mourir [ cause ]` : "infection", "attaque" ou "famine" ; incrémente le compteur et retire l'agent (fichier A de l'itération 1).
-- `detecter-et-defendre` : procédure d'humain, appelée par le zombie qui attaque, jamais par `humain-agir`.
+- `detecter-et-defendre [ attaquant ]` : procédure d'humain, appelée par le zombie qui attaque (il se passe lui-même en argument), jamais par `humain-agir`. Une défense réussie détruit cet attaquant.
+- `initialiser-humain [ maison ]` : variables d'un nouvel humain (fichier B de l'itération 1), utilisée par `setup-humains` et `reproduire`.
+- `actualiser-affichage-colonies` : étiquette et couleur des colonies, affichage seulement (fichier A de l'itération 1).
 - `infecter`, `transformer` : procédures d'humain (itération 2).
-- `choisir-point` : renvoie un patch de ravitaillement avec un stock > 0, ou `nobody`.
+- `chemin-vers-ravitaillement` : renvoie le trajet (liste de patches, départ inclus) vers le point rentable le plus proche, ou `[]` (fichier B de l'itération 1).
+- `proies-visibles [ rayon ]` : humains qu'un zombie peut voir et attaquer, seulement ceux en sortie (fichier A de l'itération 2). Toute nouvelle règle de détection (itérations 3 et 4) passe par ce reporter.
 - `invariants-ok?` : booléen ; il doit rester valide à chaque itération.

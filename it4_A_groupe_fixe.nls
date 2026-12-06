@@ -1,0 +1,182 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; ITERATION 4 - PARTIE A : groupe fixe
+;; Responsable : Soumia
+;; Meme trajet pour tous, reservation individuelle, un seul pas par tick.
+;; La taille adaptative reste fournie par la partie B d'Amandine.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+globals [
+  prochain-groupe
+  tick-recherche-groupe
+  echecs-recherche-groupe
+]
+
+to-report taille-groupe-voulue
+  if strategie = "groupe adaptatif" [
+    report taille-groupe-adaptative colonie-origine
+  ]
+  report taille-groupe
+end
+
+;; Appelee par un humain present a la colonie.
+to decider-sortie-groupe
+  let maison colonie-origine
+  if [stock-colonie] of maison >= s-min [ stop ]
+  if not sortie-autorisee? maison [ stop ]
+
+  let disponibles humains with [colonie-origine = maison and mission = "colonie"
+    and dernier-tick-groupe != ticks]
+  let effectif min (list taille-groupe-voulue count disponibles)
+  if effectif < 1 [ stop ]
+
+  ;; Ne pas refaire une recherche impossible pour chaque habitant au meme tick.
+  ;; Une reservation liberee invalide ce cache (liberer-reservation, partie B).
+  if tick-recherche-groupe != ticks or not is-list? echecs-recherche-groupe [
+    set echecs-recherche-groupe []
+    set tick-recherche-groupe ticks
+  ]
+
+  ;; Correction d'harmonisation (Vanessa, validee en equipe) : le groupe est reduit au nombre de
+  ;; membres que la colonie peut nourrir pour le trajet (et que le point peut servir de facon
+  ;; rentable). Avant, un groupe trop cher attendait : plus personne ne sortait et la colonie
+  ;; mourait de faim (39 simulations sur 100 avec au moins 20 morts de famine, taille 5).
+  ;; On essaie l'effectif voulu, puis un de moins, jusqu'a 2 ; aucun tirage aleatoire ici.
+  let trajet []
+  while [ effectif >= 2 and empty? trajet ] [
+    let recherche (list patch-here effectif [stock-colonie] of maison vivres-a-laisser maison effectif)
+    if not member? recherche echecs-recherche-groupe [
+      set trajet chemin-pour-groupe effectif
+      if empty? trajet [ set echecs-recherche-groupe lput recherche echecs-recherche-groupe ]
+    ]
+    if empty? trajet [ set effectif effectif - 1 ]
+  ]
+  ;; Meme deux membres ne peuvent pas partir (ou un seul est disponible) : sortie individuelle,
+  ;; avec exactement la regle de la strategie individuelle (it1_B).
+  if empty? trajet [
+    decider-sortie-individuelle
+    stop
+  ]
+  let point last trajet
+  let ration length trajet
+  let quantite min (list (capacite-transport - 1)
+    floor (([stock-point - stock-reserve] of point) / effectif))
+
+  ;; Le tirage des membres n'a lieu qu'une fois le trajet possible.
+  let membres n-of effectif disponibles
+  let identifiant prochain-groupe
+  set prochain-groupe prochain-groupe + 1
+  ask maison [ set stock-colonie stock-colonie - effectif * ration ]
+  ask point [ set stock-reserve stock-reserve + effectif * quantite ]
+
+  ;; Reunion sur la case de depart : aucun pas de trajet ce tick-ci.
+  foreach sort membres [ h ->
+    ask h [
+      move-to first trajet
+      set groupe-id identifiant
+      set chemin-aller trajet
+      set cible-point point
+      set nourriture-perso ration
+      set reservation quantite
+      set mission "aller"
+      set hidden? false
+      set dernier-tick-groupe ticks
+    ]
+  ]
+end
+
+;; Parcours en largeur comme en B, mais avec les besoins de tout le groupe.
+;; On retient le premier trajet rentable et financable pour cet effectif.
+to-report chemin-pour-groupe [ effectif ]
+  ;; Budget : le stock, moins une journee de vivres pour ceux qui restent (vivres-a-laisser, it1_B).
+  let budget [stock-colonie] of colonie-origine - vivres-a-laisser colonie-origine effectif
+  let file-attente (list (list patch-here))
+  let visites (patch-set patch-here)
+  while [not empty? file-attente] [
+    let trajet first file-attente
+    set file-attente but-first file-attente
+    let case-actuelle last trajet
+    let pas length trajet - 1
+    let ration length trajet
+    if ration <= capacite-transport and
+       ration * effectif <= budget [
+      if [type-patch] of case-actuelle = "ravitaillement" [
+        let quantite min (list (capacite-transport - 1)
+          floor (([stock-point - stock-reserve] of case-actuelle) / effectif))
+        if quantite > 2 * pas [ report trajet ]
+      ]
+      ;; Au-dela de cette distance, meme un sac plein ne suffit plus.
+      if capacite-transport - 1 > 2 * (pas + 1) [
+        let voisines [neighbors4] of case-actuelle
+        foreach sort voisines with [type-patch != "obstacle" and not member? self visites] [ p ->
+          set visites (patch-set visites p)
+          set file-attente lput (lput p trajet) file-attente
+        ]
+      ]
+    ]
+  ]
+  report []
+end
+
+;; Le premier membre appele fait avancer tous les survivants.
+;; dernier-tick-groupe empeche les autres de refaire le pas dans le meme tick.
+to deplacer-groupe
+  if dernier-tick-groupe = ticks [ stop ]
+  let identifiant groupe-id
+  let membres humains with [groupe-id = identifiant]
+  let trajet chemin-aller
+  let indice position patch-here trajet
+  let aller? mission = "aller"
+  foreach sort membres [ h -> ask h [ set dernier-tick-groupe ticks ] ]
+
+  if (aller? and indice < length trajet - 1) or (not aller? and indice > 0) [
+    let prochain-indice ifelse-value aller? [indice + 1] [indice - 1]
+    let prochaine-case item prochain-indice trajet
+    foreach sort membres [ h ->
+      ask h [
+        move-to prochaine-case
+        set nourriture-perso nourriture-perso - 1
+        if nourriture-perso <= 0 [ mourir "famine" ]
+      ]
+    ]
+  ]
+  ;; Le membre qui execute cette procedure est encore vivant ici.
+  ifelse aller? [
+    if patch-here = cible-point [ collecter-en-groupe ]
+  ] [
+    if patch-here = first trajet [ dissoudre-groupe ]
+  ]
+end
+
+;; Partage egal entre les survivants ; les reservations des autres restent intactes.
+to collecter-en-groupe
+  let identifiant groupe-id
+  let membres humains with [groupe-id = identifiant]
+  let point cible-point
+  let reserve-groupe sum [reservation] of membres
+  let disponible [stock-point - stock-reserve] of point + reserve-groupe
+  let quantite min (list (capacite-transport - nourriture-perso)
+    floor (disponible / count membres))
+  foreach sort membres [ h ->
+    ask h [
+      let ma-reservation reservation
+      ask point [
+        set stock-point stock-point - quantite
+        set stock-reserve stock-reserve - ma-reservation
+      ]
+      set reservation 0
+      set nourriture-perso nourriture-perso + quantite
+      set mission "retour"
+    ]
+  ]
+end
+
+;; Chacun depose et utilise le bilan de sortie existant en B, puis quitte le groupe.
+to dissoudre-groupe
+  let identifiant groupe-id
+  foreach sort humains with [groupe-id = identifiant] [ h ->
+    ask h [
+      rentrer-a-la-colonie
+      set groupe-id -1
+    ]
+  ]
+end
