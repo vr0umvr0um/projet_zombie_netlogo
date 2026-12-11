@@ -2,15 +2,14 @@
 ;; ITERATION 3 - PARTIE B : parametres des zombies
 ;; Responsable : Amandine
 ;;
-;; Objectif : comparer la vitesse, la portee de detection
-;; et la duree de vie, puis justifier les valeurs retenues.
-;; Depuis le 11 decembre, les zombies sont eternels : la duree de vie n'est plus un parametre.
+;; Objectif : comparer la vitesse et la portee de detection des zombies (eternels depuis le
+;; 11 decembre), puis justifier les valeurs retenues.
 ;;
 ;; Methode : un parametre varie a la fois.
 ;; 100 simulations par valeur, graines 1 a 100,
 ;; 100 humains, 20 zombies, 4 colonies, 30 obstacles.
 ;; Chaque simulation dure 720 ticks (30 jours).
-;; Bilan et chiffres : BILAN_IT3_B.md, results/it3_B_remesure.csv.
+;; Chiffres : results/it3_B_zombies_eternels.csv (avant : results/it3_B_remesure.csv, avec duree de vie).
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 globals [
