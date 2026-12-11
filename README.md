@@ -18,7 +18,7 @@ Ce README explique comment utiliser le dépôt. Le raisonnement scientifique (qu
 | 4 | stratégies de groupe (groupe fixe, groupe adaptatif) | branche `iteration4` : parties A, B et C écrites, `tester-it4` vrai (critères 1 à 4) ; famine du groupe fixe expliquée et corrigée (vivres à laisser, `REPARTITION_IT4.md`) |
 | 5 | sensibilité, calibration, validation, rapport | à faire |
 
-**Zombies éternels (11 décembre 2026, branche `zombies-eternels`)** : la durée de vie des zombies est retirée (curseurs `duree-vie-zombie` et `gain-attaque-zombie`, compteur `nb-zombies-vieux`, `zombie-se-nourrir`). Un zombie ne disparaît plus que détruit par une défense réussie. `tester-it1` à `tester-it4` restent vrais et `it2-calibration-defense` a été remesurée. Les autres chiffres des itérations 2 à 4 (courbes, comparaison des stratégies, balayages de la partie B) ont été mesurés avec la durée de vie : ils sont à refaire avant d'être cités dans le rapport.
+**Zombies éternels (11 décembre 2026, branche `zombies-eternels`)** : la durée de vie des zombies est retirée (curseurs `duree-vie-zombie` et `gain-attaque-zombie`, compteur `nb-zombies-vieux`, `zombie-se-nourrir`). Un zombie ne disparaît plus que détruit par une défense réussie. Le même jour : les zombies ignorent les infectés, l'appel à la horde (Amandine), la vitesse 1,25, les visuels, le placement espacé et l'attraction par le bruit (Soumia) ont été intégrés. `tester-it1` à `tester-it4` restent vrais (référence de `tester-it1` régénérée pour les nouvelles cartes) ; `it2-calibration-defense` et la partie 3B ont été remesurées sur ce modèle. Les autres chiffres des itérations 2 à 4 (courbes, comparaison des stratégies, balayages de la partie B) ont été mesurés avec la durée de vie : ils sont à refaire avant d'être cités dans le rapport.
 
 ## Prérequis
 
@@ -61,7 +61,7 @@ Un fichier par partie (A, B, C) et par itération, inclus dans le fichier princi
 | `it2_B_infection_defense.nls` | défense, infection, transformation (côté humain) |
 | `it2_C_indicateurs_tests.nls` | indicateurs d'infection, scénarios unitaires, `tester-it2` |
 | `it3_A_zombies_obstacles.nls` | contournement des obstacles et des bords par les zombies, dégagement d'un zombie bloqué |
-| `it3_B_zombies_parametres.nls` | vitesse, portée et durée de vie des zombies retenues (bilan : `BILAN_IT3_B.md`) |
+| `it3_B_zombies_parametres.nls` | vitesse et portée des zombies retenues (chiffres : `results/it3_B_zombies_eternels.csv`) |
 | `it3_C_indicateurs_tests.nls` | zombies immobiles et sur obstacle, invariants des zombies, carte de densité, `tester-it3` |
 | `it4_A_groupe_fixe.nls` | groupe fixe : formation, trajet, collecte et retour communs ; groupe réduit à ce que la colonie peut nourrir (`TESTS_IT4_A.md`) |
 | `it4_B_groupe_adaptatif.nls` | groupe adaptatif : 1 + zombies repérés autour de la colonie, plafonné par `taille-groupe` (`BILAN_IT4_B.md`) |
@@ -81,7 +81,19 @@ Les variables communes (`globals`, `*-own`) sont dans le fichier principal : tou
 - **Non-régression** : sans zombie, `tester-it1` doit redonner exactement les 20 lignes de `results/reference_tester_it1.txt` ; `tester-it3` le vérifie automatiquement.
 - **Itération 4** : expérience `it4-comparaison` (3 stratégies × 100 graines), puis `python analyse/comparaison_strategies_it4.py` (figure `figures/it4_comparaison.png`). Les tests des itérations 1 à 3 remettent `strategie` sur « individuelle ».
 - **Itération 3** : expériences `it3-courbes` et `it3-densite`, puis `python analyse/carte_densite_it3.py` (figures `figures/it3_courbes.png` et `figures/it3_carte_densite.png`).
-- **Paramètres des zombies (3B)** : expériences `it3-vitesse-025`, `it3-vitesse-05` et `it3-vitesse-075` (100 graines chacune, immobilité moyenne et maximale par simulation). La vitesse est la variable globale `reglage-vitesse-zombie`, mise à 0,5 par `setup` : chaque expérience la change après `setup`, sans modifier le code (`BILAN_IT3_B.md`).
+- **Paramètres des zombies (3B)** : expériences `it3-vitesse-025`, `it3-vitesse-05` et `it3-vitesse-075` (100 graines chacune, immobilité moyenne et maximale par simulation). La vitesse est la variable globale `reglage-vitesse-zombie`, mise à 1,25 par `setup` : chaque expérience la change après `setup`, sans modifier le code. Remesure du 11 décembre sur le modèle complet (100 graines par valeur, stratégie individuelle, 30 obstacles, portées mesurées à la vitesse 1,25 ; `results/it3_B_zombies_eternels.csv`) :
+
+  | Vitesse | 0,25 | 0,5 | 0,75 | **1,25** |
+  |---|---:|---:|---:|---:|
+  | Humains à 720 ticks (± IC 95 %) | 92,1 ± 1,0 | 90,4 ± 0,9 | 88,8 ± 1,1 | **85,0 ± 1,0** |
+  | Zombies à 720 ticks | 22,5 | 22,9 | 23,8 | 24,2 |
+
+  | Portée | 2 | **3** | 5 |
+  |---|---:|---:|---:|
+  | Humains à 720 ticks (± IC 95 %) | 88,2 ± 1,1 | **85,0 ± 1,0** | 81,7 ± 1,2 |
+  | Zombies à 720 ticks | 23,4 | 24,2 | 25,4 |
+
+  Invariants vrais, aucune extinction, aucun zombie immobile ; il reste des zombies dans toutes les simulations. La vitesse a le plus d'effet (7 humains d'écart entre 0,25 et 1,25), la portée 6,5 entre 2 et 5. Le choix de 1,25 reste à justifier (Amandine).
 - **Rayon de repérage du groupe adaptatif (4B)** : expérience `it4-B-rayon` (rayons 0, 1, 2, 3, 5, 8 et 12, graines 1 à 100 pour chacun, 700 simulations). Le rayon est la variable globale `reglage-rayon-reperage`, égale à `portee-detection` après `setup` (`BILAN_IT4_B.md`).
 - **Reproductibilité** : chaque test et chaque expérience fixe sa graine. `tester-it1` et les simulations de `tester-it2` utilisent les graines 1 à 20, les scénarios d'attaque et d'infection de `tester-it2` repartent de `graine-scenarios` (1), et les expériences BehaviorSpace utilisent le numéro de simulation (`random-seed behaviorspace-run-number`). Deux lancements donnent exactement la même sortie.
 
@@ -106,7 +118,7 @@ La figure obtenue est `figures/it2_courbes.png`.
 - Les zombies sont éternels : ils ne meurent ni de vieillesse ni de faim, et seule une défense réussie les détruit. C'est l'hypothèse du TP5 « le zombie n'a pas besoin de nourriture ». Une attaque peut tuer l'humain (`proba-mort-attaque`) sans nourrir le zombie : le couplage proie-prédateur ne passe plus que par les transformations et les défenses. Les courbes de l'itération 2 (`figures/it2_courbes.png`) datent d'avant ce changement.
 - Le TP5 dit que l'humain choisit « le point le plus proche dont le stock est strictement positif » ; le modèle choisit le plus proche **rentable** (correction 11 de `CORRECTIONS_IT1_IT2.md`), pour qu'aucune sortie ne coûte plus qu'elle ne rapporte. Écart à justifier dans le rapport.
 - Un critère de l'itération 1 est évalué statistiquement (au moins 18 simulations sur 20). Depuis la réservation du stock, aucune des 20 graines ne connaît plus de famine : celle de la graine 8, attribuée à la malchance, venait d'un point vidé par une autre colonie.
-- `proba-defense` (0,125) : le critère de calibrage (zombies présents à 720 ticks dans au moins 50 % des simulations, humains éteints dans au plus 10 %) est rempli pour toutes les valeurs de 0 à 0,5 et ne départage plus. Avec des zombies éternels qui ignorent les infectés, appel à la horde et vitesse 1,25 (remesure du 11 décembre, 100 graines par valeur), il reste des zombies dans au moins 99 % des simulations pour toutes les valeurs, et aucune simulation ne perd tous ses humains. À 0,125 : 25 zombies et 83 humains à 720 ticks, contre 2,9 zombies et 88 à 89 humains avant ces changements. Le nombre de zombies au jour 30 baisse régulièrement avec la défense (31 à 0, 9 à 0,5), les humains montent de 80 à 93. Le choix de 0,125 reste à justifier en équipe, par exemple parce qu'elle garde un peu plus de zombies qu'au départ. La figure `figures/it2_calibration_defense.png` est à régénérer (`analyse/calibration_defense.py`).
+- `proba-defense` (0,125) : le critère de calibrage (zombies présents à 720 ticks dans au moins 50 % des simulations, humains éteints dans au plus 10 %) est rempli pour toutes les valeurs de 0 à 0,5 et ne départage plus. Sur le modèle complet du 11 décembre (zombies éternels qui ignorent les infectés, horde, vitesse 1,25, placement espacé, attraction par le bruit ; 100 graines par valeur), il reste des zombies dans au moins 99 % des simulations pour toutes les valeurs, et aucune simulation ne perd tous ses humains. À 0,125 : 24 zombies et 85 à 86 humains à 720 ticks, contre 2,9 zombies et 88 à 89 humains avant ces changements. Le nombre de zombies au jour 30 baisse régulièrement avec la défense (30 à 0, 9 à 11 à 0,5), les humains montent de 83 à 94. Le choix de 0,125 reste à justifier en équipe, par exemple parce qu'elle garde un peu plus de zombies qu'au départ. La figure `figures/it2_calibration_defense.png` est à régénérer (`analyse/calibration_defense.py`).
 - **Vivres à laisser** (`vivres-a-laisser`, `it1_B`) : un départ, seul ou en groupe, doit laisser à la colonie une journée de consommation pour ceux qui restent. Sans cette règle, un groupe de 5 pouvait vider le stock et ceux restés à la colonie mouraient tous au repas suivant. La comparaison des stratégies en dépend directement : règle à justifier dans le rapport.
 
 
