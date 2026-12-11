@@ -27,7 +27,7 @@ globals [
 ;;   random-seed behaviorspace-run-number  setup  set reglage-vitesse-zombie 0.25
 ;; (setup ne lit pas la vitesse : la graine donne la meme carte quelle que soit la vitesse.)
 to appliquer-parametres-zombies
-  set reglage-vitesse-zombie 0.5
+  set reglage-vitesse-zombie 1.25
 end
 
 ;; Mesure d'immobilite sur toute la simulation, a appeler apres go dans une experience

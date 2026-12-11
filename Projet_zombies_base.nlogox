@@ -21,6 +21,7 @@ __includes [
   "it4_A_groupe_fixe.nls"
   "it4_B_groupe_adaptatif.nls"
   "it4_C_comparaison_tests.nls"
+  "zombies_appel_horde.nls"
 ]
 
 ;; Developpement par iterations :
@@ -85,6 +86,8 @@ humains-own [
 ]
 
 zombies-own [
+  cible-horde             ;; patch signale lors d une attaque, nobody sans alerte
+  fin-alerte-horde        ;; tick d expiration de l alerte
   age-zombie               ;; ticks depuis la transformation, compare a duree-vie-zombie
   position-ancre           ;; (list xcor ycor) d'ou le zombie n'est pas sorti, 0 avant la premiere mesure (it3_C)
   ticks-sans-bouger        ;; ticks passes pres de position-ancre sans proie au contact (it3_C, zombie-immobile?)
@@ -137,6 +140,7 @@ to go
   actualiser-affichage-colonies   ;; affichage seulement (it1_A)
 
   tick
+  actualiser-couleurs-horde
 end
 
 ;; Version pour regarder la simulation : une pause de delai-tick secondes apres chaque tick, pour
