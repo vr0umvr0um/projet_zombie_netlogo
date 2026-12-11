@@ -1,12 +1,12 @@
 # Colonies et zombies : projet NetLogo (SMASE)
 
-Simulation multi-agents d'une infection zombie dans plusieurs colonies. Les humains vivent en colonies, sortent chercher de la nourriture et sont exposés aux zombies. L'infection est inspirée d'une épidémie réelle (cas et décès Covid-19 en France, partie données à venir).
+Simulation multi-agents d'une infection zombie dans plusieurs colonies. Les humains vivent en colonies, sortent chercher de la nourriture et sont exposés aux zombies. Le modèle n'est pas calibré sur des données réelles : l'itération 5 (sensibilité, données Covid-19, calibration, validation) a été abandonnée.
 
 **Question :** quelle stratégie de ravitaillement (individuelle, groupe fixe, groupe adaptatif) influence la proportion de survivants après 30 jours (720 ticks) ?
 
 Cadre proie-prédateur : la nourriture joue le rôle de l'herbe, les humains celui des proies, les zombies celui des prédateurs.
 
-Ce README explique comment utiliser le dépôt. Le raisonnement scientifique (question, données, modèle, vérification, sensibilité, calibration, validation, limites) est à rédiger par l'équipe dans le rapport et l'onglet Info du modèle.
+Ce README explique comment utiliser le dépôt. Le raisonnement scientifique (question, modèle, vérification, limites) est à rédiger par l'équipe dans le rapport et l'onglet Info du modèle.
 
 ## État d'avancement
 
@@ -14,27 +14,30 @@ Ce README explique comment utiliser le dépôt. Le raisonnement scientifique (qu
 |---|---|---|
 | 1 | environnement / humain (colonies, nourriture, sorties individuelles, reproduction) | terminée : critères 1 à 6 vérifiés |
 | 2 | humain / zombie (attaque, défense, infection, transformation) | terminée : critères 1 à 4 vérifiés, courbes tracées |
-| 3 | environnement / zombie (obstacles et bords) | parties A, B et C écrites, `tester-it3` vrai ; paramètres de B remesurés avec le nouveau déplacement, conclusions confirmées (`REPARTITION_IT3.md`, `results/it3_B_remesure.csv`) |
-| 4 | stratégies de groupe (groupe fixe, groupe adaptatif) | branche `iteration4` : parties A, B et C écrites, `tester-it4` vrai (critères 1 à 4) ; famine du groupe fixe expliquée et corrigée (vivres à laisser, `REPARTITION_IT4.md`) |
-| 5 | sensibilité, calibration, validation, rapport | à faire |
+| 3 | environnement / zombie (obstacles et bords) | parties A, B et C écrites, `tester-it3` vrai ; paramètres de B remesurés sur le modèle final (`results/it3_B_zombies_eternels.csv`) |
+| 4 | stratégies de groupe (groupe fixe, groupe adaptatif) | parties A, B et C écrites, `tester-it4` vrai (critères 1 à 4) ; famine du groupe fixe expliquée et corrigée (vivres à laisser) |
+| 5 | sensibilité, données Covid-19, calibration, validation | abandonnée |
 
-**Zombies éternels (11 décembre 2026, branche `zombies-eternels`)** : la durée de vie des zombies est retirée (curseurs `duree-vie-zombie` et `gain-attaque-zombie`, compteur `nb-zombies-vieux`, `zombie-se-nourrir`). Un zombie ne disparaît plus que détruit par une défense réussie. Le même jour : les zombies ignorent les infectés, l'appel à la horde (Amandine), la vitesse 1,25, les visuels, le placement espacé et l'attraction par le bruit (Soumia) ont été intégrés. `tester-it1` à `tester-it4` restent vrais (référence de `tester-it1` régénérée pour les nouvelles cartes) ; `it2-calibration-defense` et la partie 3B ont été remesurées sur ce modèle. Les autres chiffres des itérations 2 à 4 (courbes, comparaison des stratégies, balayages de la partie B) ont été mesurés avec la durée de vie : ils sont à refaire avant d'être cités dans le rapport.
+**Zombies éternels (11 décembre 2026, branche `zombies-eternels`)** : la durée de vie des zombies est retirée (curseurs `duree-vie-zombie` et `gain-attaque-zombie`, compteur `nb-zombies-vieux`, `zombie-se-nourrir`). Un zombie ne disparaît plus que détruit par une défense réussie. Le même jour : les zombies ignorent les infectés, l'appel à la horde (Amandine), la vitesse 1,25, les visuels, le placement espacé et l'attraction par le bruit (Soumia) ont été intégrés. `tester-it1` à `tester-it4` restent vrais (référence de `tester-it1` régénérée pour les nouvelles cartes) ; `it2-calibration-defense` et la partie 3B ont été remesurées sur ce modèle. Les autres chiffres des itérations 2 à 4 (courbes, comparaison des stratégies, balayages de la partie B) ont été mesurés avec la durée de vie : ils sont à refaire avant d'être cités dans le rapport (voir « Refaire les courbes et figures »).
 
 ## Prérequis
 
 - NetLogo 7.0.4.
+- Les extensions `sound` (fournie avec NetLogo) et `audio-local` (dossier `audio-local/` du dépôt).
 - Python 3 pour les figures : `pip install -r requirements.txt` (pandas, matplotlib).
 
 ## Lancer le modèle
 
 1. Ouvrir `Projet_zombies_base.nlogox` dans NetLogo (les fichiers `.nls` doivent rester dans le même dossier).
-2. Cliquer sur `setup`, puis sur `go` : la simulation s'arrête à 720 ticks (30 jours, 1 tick = 1 heure).
+2. Cliquer sur « Initialisation » (`setup`), puis sur « Simulation » (`go-visuel` : `go` plus le son des tirs) : la simulation s'arrête à 720 ticks (30 jours, 1 tick = 1 heure).
 3. Le curseur de vitesse de NetLogo, en haut de la fenêtre, règle la vitesse d'affichage. Le moniteur « Temps simulé » indique le jour et l'heure.
-4. Les autres curseurs règlent les paramètres ; le sélecteur `strategie` est prévu pour l'itération 4.
+4. Les autres curseurs règlent les paramètres ; le sélecteur `strategie` choisit la stratégie de ravitaillement.
 
 Lecture de la carte : les humains présents à la colonie sont cachés et comptés dans l'étiquette de la maison (« 25 h (2 inf.) / 72 » : habitants, présents et en sortie, infectés, stock) ; la somme des étiquettes est donc égale au moniteur « Humains vivants ». Seuls les humains en sortie sont visibles (bleu ciel, orange s'ils sont infectés). Les zombies sont violets, de la même taille que les humains. La maison est bleue si son stock atteint `s-min`, bleu foncé en dessous, noire à zéro et grise sans habitant ; un point de ravitaillement passe du vert (plein) au noir (vide).
 
 La colonie protège ses habitants : un zombie ne voit, ne poursuit et n'attaque que les humains en sortie (TP5 : l'humain se défend « pendant le déplacement »). Un infecté qui rentre peut se transformer à la colonie ; le zombie qui apparaît n'attaque ensuite que les humains qui sortent.
+
+Comportement des zombies, par ordre de priorité (`zombie-agir`, `it2_A`) : attaquer un humain au contact, poursuivre un humain visible (rayon `portee-detection`), rejoindre l'alerte de horde, suivre le bruit d'un tir, errer. **Horde** (`zombies_appel_horde.nls`, Amandine) : une attaque alerte les zombies à moins de 5 patches, qui se dirigent vers le lieu de l'attaque pendant 12 ticks (ils passent en rouge). **Bruit** (`attraction_bruit.nls`, Soumia) : une défense réussie (un tir) laisse un bruit d'intensité 6 qui baisse de 1 par tick ; un zombie l'entend si sa distance ne dépasse pas l'intensité restante.
 
 Réglages par défaut retenus :
 
@@ -45,7 +48,8 @@ Réglages par défaut retenus :
 | `stock-initial-point` | 150 | `s-min` | 80 |
 | `regeneration-point` | 0,5 | `seuil-naissance` / `taux-naissance` | 80 / 0,01 |
 | `proba-defense` | 0,125 | `proba-infection` | 0,5 |
-| `proba-mort-attaque` | 0,1 | | |
+| `proba-mort-attaque` | 0,1 | `portee-detection` | 3 |
+| vitesse des zombies (`reglage-vitesse-zombie`) | 1,25 patch par tick | attraction par le bruit | activée par `setup` |
 
 ## Organisation du code
 
@@ -64,8 +68,13 @@ Un fichier par partie (A, B, C) et par itération, inclus dans le fichier princi
 | `it3_B_zombies_parametres.nls` | vitesse et portée des zombies retenues (chiffres : `results/it3_B_zombies_eternels.csv`) |
 | `it3_C_indicateurs_tests.nls` | zombies immobiles et sur obstacle, invariants des zombies, carte de densité, `tester-it3` |
 | `it4_A_groupe_fixe.nls` | groupe fixe : formation, trajet, collecte et retour communs ; groupe réduit à ce que la colonie peut nourrir (`TESTS_IT4_A.md`) |
-| `it4_B_groupe_adaptatif.nls` | groupe adaptatif : 1 + zombies repérés autour de la colonie, plafonné par `taille-groupe` (`BILAN_IT4_B.md`) |
+| `it4_B_groupe_adaptatif.nls` | groupe adaptatif : 1 + zombies repérés autour de la colonie, plafonné par `taille-groupe` |
 | `it4_C_comparaison_tests.nls` | défense collective, plafond de sorties, indicateurs de comparaison, invariants des groupes, `tester-it4` |
+| `zombies_appel_horde.nls` | appel à la horde (Amandine) |
+| `attraction_bruit.nls` | bruit des tirs et attraction des zombies (Soumia) |
+| `visuels_modele.nls` | formes, étiquettes et dessin de la carte (Soumia) |
+| `audio-local/`, `sons/` | extension NetLogo (source Java et jar) pour le son et les étiquettes ; son du tir |
+| `tests/` | tests en ligne de commande (`it2_A_zombies.xml` : zombies éternels, poursuite, défense, infectés non repérés) |
 | `analyse/` | scripts Python d'analyse |
 | `results/` | CSV produits par BehaviorSpace |
 | `figures/` | figures produites par les scripts |
@@ -94,40 +103,54 @@ Les variables communes (`globals`, `*-own`) sont dans le fichier principal : tou
   | Zombies à 720 ticks | 23,4 | 24,2 | 25,4 |
 
   Invariants vrais, aucune extinction, aucun zombie immobile ; il reste des zombies dans toutes les simulations. La vitesse a le plus d'effet (7 humains d'écart entre 0,25 et 1,25), la portée 6,5 entre 2 et 5. Le choix de 1,25 reste à justifier (Amandine).
-- **Rayon de repérage du groupe adaptatif (4B)** : expérience `it4-B-rayon` (rayons 0, 1, 2, 3, 5, 8 et 12, graines 1 à 100 pour chacun, 700 simulations). Le rayon est la variable globale `reglage-rayon-reperage`, égale à `portee-detection` après `setup` (`BILAN_IT4_B.md`).
+- **Rayon de repérage du groupe adaptatif (4B)** : expérience `it4-B-rayon` (rayons 0, 1, 2, 3, 5, 8 et 12, graines 1 à 100 pour chacun, 700 simulations). Le rayon est la variable globale `reglage-rayon-reperage`, égale à `portee-detection` après `setup`.
 - **Reproductibilité** : chaque test et chaque expérience fixe sa graine. `tester-it1` et les simulations de `tester-it2` utilisent les graines 1 à 20, les scénarios d'attaque et d'infection de `tester-it2` repartent de `graine-scenarios` (1), et les expériences BehaviorSpace utilisent le numéro de simulation (`random-seed behaviorspace-run-number`). Deux lancements donnent exactement la même sortie.
 
-Lancer une expérience sans interface (exemple pour `it2-courbes`, depuis ce dossier) :
+Lancer une expérience sans interface sous Windows (exemple pour `it2-courbes`, depuis ce dossier). Le dossier des extensions doit être indiqué, sinon le modèle ne compile pas (`Can't find extension: sound`) :
 
 ```bash
-"C:/Program Files/NetLogo 7.0.4/runtime/bin/java" -cp "C:/Program Files/NetLogo 7.0.4/app/*" org.nlogo.headless.Main --model Projet_zombies_base.nlogox --experiment it2-courbes --threads 8 --table results/it2_courbes.csv
+"C:/Program Files/NetLogo 7.0.4/runtime/bin/java" "-Dnetlogo.extensions.dir=C:/Program Files/NetLogo 7.0.4/extensions" -cp "C:/Program Files/NetLogo 7.0.4/app/*" org.nlogo.headless.Main --model Projet_zombies_base.nlogox --experiment it2-courbes --threads 8 --table results/it2_courbes.csv
 ```
 
-Tracer les courbes de l'itération 2 :
+Un test du dossier `tests/` se lance de la même façon avec `--setup-file tests/it2_A_zombies.xml --experiment s`. Attention : en ligne de commande, une erreur NetLogo arrête le test sans message et la commande se termine quand même avec le code 0. Un test n'est réussi que si toutes ses lignes « : true » sont affichées.
+
+## Refaire les courbes et figures (cluster skinner)
+
+Les courbes de l'itération 2, les courbes et la carte de densité de l'itération 3, la comparaison des stratégies et le balayage du rayon de l'itération 4 ont été mesurés avant les changements du 11 décembre : ils sont à relancer sur le cluster skinner de l'université. Le script `netlogo-headless` fourni avec NetLogo indique lui-même le dossier des extensions (c'est le cas du `.bat` de Windows ; à vérifier dans le `.sh` du cluster, sinon ajouter `-Dnetlogo.extensions.dir=$NETLOGO/extensions` comme ci-dessus). Depuis la racine du dépôt (remplacer `$NETLOGO` par le dossier d'installation de NetLogo sur le cluster) :
 
 ```bash
-python analyse/courbes_it2.py
+$NETLOGO/netlogo-headless.sh --model "$PWD/Projet_zombies_base.nlogox" --experiment it2-courbes --threads 8 --table results/it2_courbes.csv
+$NETLOGO/netlogo-headless.sh --model "$PWD/Projet_zombies_base.nlogox" --experiment it3-courbes --threads 8 --table results/it3_courbes.csv
+$NETLOGO/netlogo-headless.sh --model "$PWD/Projet_zombies_base.nlogox" --experiment it3-densite --threads 8 --table results/it3_densite.csv
+$NETLOGO/netlogo-headless.sh --model "$PWD/Projet_zombies_base.nlogox" --experiment it4-comparaison --threads 8 --table results/it4_comparaison.csv
+$NETLOGO/netlogo-headless.sh --model "$PWD/Projet_zombies_base.nlogox" --experiment it4-B-rayon --threads 8 --table results/it4_B_rayon.csv
 ```
 
-La figure obtenue est `figures/it2_courbes.png`.
+Puis, avec pandas et matplotlib installés :
+
+| Script | Lit | Produit |
+|---|---|---|
+| `python analyse/courbes_it2.py` | `results/it2_courbes.csv` | `figures/it2_courbes.png` |
+| `python analyse/calibration_defense.py` | `results/it2_calibration_defense.csv` (déjà à jour) | `figures/it2_calibration_defense.png` |
+| `python analyse/carte_densite_it3.py` | `results/it3_courbes.csv`, `results/it3_densite.csv` | `figures/it3_courbes.png`, `figures/it3_carte_densite.png` |
+| `python analyse/comparaison_strategies_it4.py` | `results/it4_comparaison.csv` | `figures/it4_comparaison.png` |
+| `python analyse/rayon_reperage_it4.py` | `results/it4_B_rayon.csv` | `results/it4_B_rayon_synthese.csv` |
+
+`analyse/validation_reglages.py --lancer` ne fonctionne plus en l'état : il copie seulement les `.nls` dans un dossier temporaire (sans `audio-local/`), utilise le chemin Windows de NetLogo et n'indique pas le dossier des extensions.
 
 ## Limites connues
 
-- Les données Covid-19 ne sont pas encore intégrées : calibration et validation restent à faire (itération 5).
+- Pas de données réelles : l'itération 5 (sensibilité, données Covid-19, calibration, validation) a été abandonnée. Les paramètres sont fixés par des balayages et des critères de plausibilité, pas par une calibration.
 - Les zombies ne repèrent pas les humains infectés (`proies-visibles`, `it2_A`) : ils ne les poursuivent ni ne les attaquent, donc un infecté ne peut plus être tué par un zombie ni le détruire en se défendant. Il rentre et se transforme ou meurt à la colonie.
-- Les zombies sont éternels : ils ne meurent ni de vieillesse ni de faim, et seule une défense réussie les détruit. C'est l'hypothèse du TP5 « le zombie n'a pas besoin de nourriture ». Une attaque peut tuer l'humain (`proba-mort-attaque`) sans nourrir le zombie : le couplage proie-prédateur ne passe plus que par les transformations et les défenses. Les courbes de l'itération 2 (`figures/it2_courbes.png`) datent d'avant ce changement.
-- Le TP5 dit que l'humain choisit « le point le plus proche dont le stock est strictement positif » ; le modèle choisit le plus proche **rentable** (correction 11 de `CORRECTIONS_IT1_IT2.md`), pour qu'aucune sortie ne coûte plus qu'elle ne rapporte. Écart à justifier dans le rapport.
+- Les zombies sont éternels : ils ne meurent ni de vieillesse ni de faim, et seule une défense réussie les détruit. C'est l'hypothèse du TP5 « le zombie n'a pas besoin de nourriture ». Une attaque peut tuer l'humain (`proba-mort-attaque`) sans nourrir le zombie : le couplage proie-prédateur ne passe plus que par les transformations et les défenses. Les courbes de l'itération 2 (`figures/it2_courbes.png`) datent d'avant ce changement et sont à refaire.
+- Le TP5 dit que l'humain choisit « le point le plus proche dont le stock est strictement positif » ; le modèle choisit le plus proche **rentable** (correction de l'itération 1), pour qu'aucune sortie ne coûte plus qu'elle ne rapporte. Écart à justifier dans le rapport.
 - Un critère de l'itération 1 est évalué statistiquement (au moins 18 simulations sur 20). Depuis la réservation du stock, aucune des 20 graines ne connaît plus de famine : celle de la graine 8, attribuée à la malchance, venait d'un point vidé par une autre colonie.
-- `proba-defense` (0,125) : le critère de calibrage (zombies présents à 720 ticks dans au moins 50 % des simulations, humains éteints dans au plus 10 %) est rempli pour toutes les valeurs de 0 à 0,5 et ne départage plus. Sur le modèle complet du 11 décembre (zombies éternels qui ignorent les infectés, horde, vitesse 1,25, placement espacé, attraction par le bruit ; 100 graines par valeur), il reste des zombies dans au moins 99 % des simulations pour toutes les valeurs, et aucune simulation ne perd tous ses humains. À 0,125 : 24 zombies et 85 à 86 humains à 720 ticks, contre 2,9 zombies et 88 à 89 humains avant ces changements. Le nombre de zombies au jour 30 baisse régulièrement avec la défense (30 à 0, 9 à 11 à 0,5), les humains montent de 83 à 94. Le choix de 0,125 reste à justifier en équipe, par exemple parce qu'elle garde un peu plus de zombies qu'au départ. La figure `figures/it2_calibration_defense.png` est à régénérer (`analyse/calibration_defense.py`).
+- `proba-defense` (0,125) : le critère de calibrage (zombies présents à 720 ticks dans au moins 50 % des simulations, humains éteints dans au plus 10 %) est rempli pour toutes les valeurs de 0 à 0,5 et ne départage plus. Sur le modèle complet du 11 décembre (zombies éternels qui ignorent les infectés, horde, vitesse 1,25, placement espacé, attraction par le bruit ; 100 graines par valeur), il reste des zombies dans au moins 99 % des simulations pour toutes les valeurs, et aucune simulation ne perd tous ses humains. À 0,125 : 24 zombies et 85 à 86 humains à 720 ticks, contre 2,9 zombies et 88 à 89 humains avant ces changements. Le nombre de zombies au jour 30 baisse régulièrement avec la défense (30 à 0, 9 à 11 à 0,5), les humains montent de 83 à 94. Le choix de 0,125 reste à justifier en équipe, par exemple parce qu'elle garde un peu plus de zombies qu'au départ. La figure `figures/it2_calibration_defense.png` est à régénérer (`analyse/calibration_defense.py`, voir « Refaire les courbes et figures »).
 - **Vivres à laisser** (`vivres-a-laisser`, `it1_B`) : un départ, seul ou en groupe, doit laisser à la colonie une journée de consommation pour ceux qui restent. Sans cette règle, un groupe de 5 pouvait vider le stock et ceux restés à la colonie mouraient tous au repas suivant. La comparaison des stratégies en dépend directement : règle à justifier dans le rapport.
 
 
-## Essais de Soumia : visuels et attraction par le bruit
+## Visuels et son (Soumia)
 
-Cette branche ajoute les formes des personnages, des colonies, des rochers et des réserves, une carte plus grande à l'écran et des étiquettes courtes qui restent dans le cadre. Le nombre de cases du monde ne change pas. Le placement aléatoire des éléments fixes réserve désormais de l'espace entre les dessins ; les cartes obtenues diffèrent donc de celles de la version précédente.
+Les personnages, colonies, rochers et réserves ont leurs propres formes, la carte est plus grande à l'écran et les étiquettes restent dans le cadre. Le nombre de cases du monde ne change pas. Le placement aléatoire des éléments fixes réserve de l'espace entre les dessins : les cartes diffèrent de celles d'avant le 11 décembre, d'où la référence de `tester-it1` régénérée.
 
-Une défense réussie produit un bruit à la position du tir. Son intensité commence à 6 et diminue de 1 par tick. Les zombies suivent le bruit audible le plus fort (puis le plus proche), après avoir donné la priorité aux humains au contact ou visibles. Ces réglages sont provisoires : un tick représente une heure du modèle. L'attraction et le son sont activés par `setup` ; le son est joué uniquement avec le bouton Simulation (`go-visuel`), jamais par les expériences utilisant `go`.
-
-Conserver `visuels_modele.nls`, `attraction_bruit.nls`, le dossier `audio-local` et `sons/tir.wav` à côté du modèle. Le petit composant Java fourni avec son code source assure l'affichage des étiquettes et lance `/usr/bin/afplay` pour le son sur macOS. Sur un autre système, la lecture audio reste à adapter ; une erreur de lecture coupe le son et laisse la simulation continuer. Quitter complètement NetLogo avant de rouvrir le modèle après une mise à jour de ce composant.
-
-Vérifications effectuées : quantités et espacements des objets sur 50 cartes, simulation complète de 720 ticks, attraction et portée du bruit, disparition du signal, priorité des humains visibles, étiquettes aux quatre coins (y compris les textes d'infection), et déclenchement audio depuis NetLogo. Les anciens résultats de comparaison ne valident pas ce nouveau comportement : il faut refaire les comparaisons avant toute calibration.
+L'extension `audio-local` (source `audio-local/AudioLocal.java`) dessine les étiquettes et joue le son du tir avec `/usr/bin/afplay`, donc seulement sur macOS. Sur un autre système, la lecture échoue sans arrêter la simulation et le son est coupé. Le son n'est joué que par le bouton « Simulation » (`go-visuel`), jamais par les tests ni les expériences, qui appellent `go`. Quitter complètement NetLogo avant de rouvrir le modèle après une mise à jour de l'extension.
