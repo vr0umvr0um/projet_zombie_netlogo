@@ -23,7 +23,7 @@ Ce README explique comment utiliser le dépôt. Le raisonnement scientifique (qu
 ## Prérequis
 
 - NetLogo 7.0.4.
-- Les extensions `sound` (fournie avec NetLogo) et `audio-local` (dossier `audio-local/` du dépôt).
+- L'extension `audio-local` (dossier `audio-local/` du dépôt, trouvée par NetLogo à côté du modèle).
 - Python 3 pour les figures, dans un environnement virtuel (`.venv/`, ignoré par git) :
 
   ```powershell
@@ -111,10 +111,10 @@ Les variables communes (`globals`, `*-own`) sont dans le fichier principal : tou
 - **Rayon de repérage du groupe adaptatif (4B)** : expérience `it4-B-rayon` (rayons 0, 1, 2, 3, 5, 8 et 12, graines 1 à 100 pour chacun, 700 simulations). Le rayon est la variable globale `reglage-rayon-reperage`, égale à `portee-detection` après `setup`.
 - **Reproductibilité** : chaque test et chaque expérience fixe sa graine. `tester-it1` et les simulations de `tester-it2` utilisent les graines 1 à 20, les scénarios d'attaque et d'infection de `tester-it2` repartent de `graine-scenarios` (1), et les expériences BehaviorSpace utilisent le numéro de simulation (`random-seed behaviorspace-run-number`). Deux lancements donnent exactement la même sortie.
 
-Lancer une expérience sans interface sous Windows (exemple pour `it2-courbes`, depuis ce dossier). Le dossier des extensions doit être indiqué, sinon le modèle ne compile pas (`Can't find extension: sound`) :
+Lancer une expérience sans interface sous Windows (exemple pour `it2-courbes`, depuis ce dossier) :
 
 ```bash
-"C:/Program Files/NetLogo 7.0.4/runtime/bin/java" "-Dnetlogo.extensions.dir=C:/Program Files/NetLogo 7.0.4/extensions" -cp "C:/Program Files/NetLogo 7.0.4/app/*" org.nlogo.headless.Main --model Projet_zombies_base.nlogox --experiment it2-courbes --threads 8 --table results/it2_courbes.csv
+"C:/Program Files/NetLogo 7.0.4/runtime/bin/java" -cp "C:/Program Files/NetLogo 7.0.4/app/*" org.nlogo.headless.Main --model Projet_zombies_base.nlogox --experiment it2-courbes --threads 8 --table results/it2_courbes.csv
 ```
 
 Un test du dossier `tests/` se lance de la même façon avec `--setup-file tests/it2_A_zombies.xml --experiment s`. Attention : en ligne de commande, une erreur NetLogo arrête le test sans message et la commande se termine quand même avec le code 0. Un test n'est réussi que si toutes ses lignes « : true » sont affichées.
@@ -143,7 +143,7 @@ Le groupe fixe garde 5,7 points de survivants de plus que la stratégie individu
 
 Autres chiffres : 84,9 humains et 25,8 zombies au jour 30 sans obstacle (`it2-courbes`, 20 graines) ; avec 30 obstacles, 85,8 humains et 23,8 zombies, aucun passage sur un obstacle et aucun zombie immobile (`it3-courbes`). Les zombies passent 22,8 % de leur temps sur le bord de la carte, qui ne fait que 11,8 % de la surface.
 
-`analyse/validation_reglages.py --lancer` ne fonctionne plus en l'état : il copie seulement les `.nls` dans un dossier temporaire (sans `audio-local/`) et n'indique pas le dossier des extensions.
+`analyse/validation_reglages.py --lancer` ne fonctionne plus en l'état : il copie seulement les `.nls` dans un dossier temporaire, sans le dossier `audio-local/` dont le modèle a besoin.
 
 ## Limites connues
 
