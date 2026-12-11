@@ -35,11 +35,12 @@ end
 
 ;; Les zombies sont eternels : un zombie ne disparait que detruit par une defense reussie (it2_B).
 to zombie-agir
-  ;; Priorite : contact, proie detectee, alerte de horde, puis errance.
+  ;; Priorite : contact, proie detectee, alerte de horde, bruit, puis errance.
   (ifelse
     any? proies-visibles distance-contact  [ zombie-attaquer ]
     any? proies-visibles portee-detection  [ zombie-poursuivre ]
     alerte-horde-active? [ rejoindre-horde ]
+    attraction-bruit? and bruit-audible != nobody [ zombie-suivre-bruit ]
     [ zombie-errer ])
 end
 
