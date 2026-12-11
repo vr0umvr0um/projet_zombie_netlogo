@@ -93,6 +93,7 @@ def lancer(threads):
         dossier = Path(dossier)
         for fichier in RACINE.glob("*.nls"):
             shutil.copy(fichier, dossier)
+        shutil.copytree(RACINE / "audio-local", dossier / "audio-local")
         texte = MODELE.read_text(encoding="utf-8")
         ajout = "".join(experience_xml(*s) for s in series())
         (dossier / "modele.nlogox").write_text(texte.replace("</experiments>", ajout + "  </experiments>"),

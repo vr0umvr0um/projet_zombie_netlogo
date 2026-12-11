@@ -143,8 +143,6 @@ Le groupe fixe garde 5,7 points de survivants de plus que la stratégie individu
 
 Autres chiffres : 84,9 humains et 25,8 zombies au jour 30 sans obstacle (`it2-courbes`, 20 graines) ; avec 30 obstacles, 85,8 humains et 23,8 zombies, aucun passage sur un obstacle et aucun zombie immobile (`it3-courbes`). Les zombies passent 22,8 % de leur temps sur le bord de la carte, qui ne fait que 11,8 % de la surface.
 
-`analyse/validation_reglages.py --lancer` ne fonctionne plus en l'état : il copie seulement les `.nls` dans un dossier temporaire, sans le dossier `audio-local/` dont le modèle a besoin.
-
 ## Limites connues
 
 - Pas de données réelles : l'itération 5 (sensibilité, données Covid-19, calibration, validation) a été abandonnée. Les paramètres sont fixés par des balayages et des critères de plausibilité, pas par une calibration.
