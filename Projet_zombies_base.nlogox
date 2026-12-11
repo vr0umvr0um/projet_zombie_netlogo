@@ -41,8 +41,6 @@ globals [
   attraction-bruit?
   son-tirs?
   tir-ce-tick?
-  erreur-son
-  nb-tirs
 
   ticks-par-jour           ;; 24 : 1 tick = 1 heure
   duree-simulation         ;; 720 ticks = 30 jours

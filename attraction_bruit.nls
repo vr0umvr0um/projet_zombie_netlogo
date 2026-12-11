@@ -1,12 +1,11 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; SOUMIA : attraction par le bruit (essai local).
-;; Priorite : contact, humain visible, bruit, errance.
+;; SOUMIA : attraction des zombies par le bruit des tirs.
+;; Priorite (zombie-agir, it2_A) : contact, humain visible, alerte de horde, bruit, errance.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ;; Une defense reussie correspond au tir qui detruit le zombie attaquant.
 ;; La position du son reste celle du tir, meme si l'humain repart.
 to signaler-defense-bruyante
-  set nb-tirs nb-tirs + 1
   set tir-ce-tick? true
   if attraction-bruit? [
     ask patch-here [ set intensite-bruit intensite-tir ]
@@ -18,15 +17,10 @@ to-report intensite-tir
   report 6
 end
 
+;; foreach sort plutot que ask : ask melangerait l'ordre avec le generateur de la simulation.
 to diminuer-bruits
-  ;; Ordre fixe : aucune modification des tirages aleatoires quand l'option est coupee.
   foreach sort patches with [intensite-bruit > 0] [ p ->
-    ask p [ set intensite-bruit max (list 0 (intensite-bruit - 1)) ]
-  ]
-  if not attraction-bruit? [
-    foreach sort patches with [intensite-bruit > 0] [ p ->
-      ask p [ set intensite-bruit 0 ]
-    ]
+    ask p [ set intensite-bruit intensite-bruit - 1 ]
   ]
 end
 
@@ -62,10 +56,8 @@ end
 to jouer-tir
   carefully [
     audio-local:jouer "sons/tir.wav"
-    set erreur-son ""
   ] [
-    set erreur-son error-message
     set son-tirs? false
-    print (word "Son indisponible : " erreur-son)
+    print (word "Son indisponible : " error-message)
   ]
 end
