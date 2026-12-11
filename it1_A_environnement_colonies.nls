@@ -57,6 +57,18 @@ to setup-colonies
       ]
     ]
 
+    ;; Carte chargee en rochers (60 et plus) : la maison peut alors toucher un rocher sur le dessin.
+    if emplacement = nobody [
+      set emplacement one-of patches with [
+        case-interieure? 2
+        and type-patch = "vide"
+        and not any? colonies in-radius 6
+        and not any? (patches in-radius 3) with [
+          type-patch = "ravitaillement"
+        ]
+      ]
+    ]
+
     if emplacement = nobody [
       error "Pas assez de place pour installer les colonies."
     ]
