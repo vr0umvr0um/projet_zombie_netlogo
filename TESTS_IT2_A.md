@@ -45,7 +45,7 @@ Les essais ci-dessus ont été rejoués en headless sur la branche `zombies-eter
 | Création | 20 zombies. |
 | Errance | Les 20 zombies bougent après une action, aucun ne disparaît. |
 | Éternels (remplace « Vieillesse ») | Après 2 000 actions sans humain : toujours 20 zombies, aucun détruit. |
-| Poursuite | Humain en sortie à 3 patches ; après deux actions, distance égale à 2. |
+| Poursuite | Humain en sortie à 3 patches ; après deux actions, distance égale à 3 − 2 × vitesse (0,5 à la vitesse 1,25). |
 | Défense certaine | Zombie détruit, compteur à 1, aucun infecté. |
 | Infection certaine | Humain infecté, une nouvelle infection comptée, zombie toujours là. |
 | Infection impossible | Humain sain, aucune nouvelle infection. |

@@ -18,8 +18,8 @@ preparer-test
 create-zombies 1 [ initialiser-zombie setxy 0 0 set heading 0 ]
 create-humains 1 [ set etat "sain" set mission "aller" setxy 0 3 ]
 repeat 2 [ ask zombies [ zombie-agir ] ]
-if abs ([ distance one-of humains ] of one-of zombies - 2) &gt; 0.000001 [ error "Echec poursuite" ]
-print "Poursuite : distance 3 puis 2 apres deux actions : true"
+if abs ([ distance one-of humains ] of one-of zombies - (3 - 2 * vitesse-zombie)) &gt; 0.000001 [ error "Echec poursuite" ]
+print (word "Poursuite : distance 3 puis " (3 - 2 * vitesse-zombie) " apres deux actions (vitesse " vitesse-zombie ") : true")
 ;; [ defense infection nom zombies-attendus infectes-attendus ]
 foreach [ [1 0 "defense certaine" 0 0] [0 1 "infection certaine" 1 1] [0 0 "infection impossible" 1 0] ] [ cas -&gt;
   preparer-test

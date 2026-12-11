@@ -24,6 +24,8 @@ end
 ;; Un zombie issu d'un humain (transformer, hatch) copie ses variables : un humain present a la
 ;; colonie est cache, d'ou hidden? false. Meme taille que les humains, seule la couleur change.
 to initialiser-zombie
+  set cible-horde nobody
+  set fin-alerte-horde 0
   set shape "person"
   set color violet
   set size 1
@@ -33,10 +35,11 @@ end
 
 ;; Les zombies sont eternels : un zombie ne disparait que detruit par une defense reussie (it2_B).
 to zombie-agir
-  ;; priorite : attaquer au contact (meme sans poursuite), puis poursuivre, puis errer
+  ;; Priorite : contact, proie detectee, alerte de horde, puis errance.
   (ifelse
     any? proies-visibles distance-contact  [ zombie-attaquer ]
     any? proies-visibles portee-detection  [ zombie-poursuivre ]
+    alerte-horde-active? [ rejoindre-horde ]
     [ zombie-errer ])
 end
 
@@ -59,7 +62,11 @@ end
 to zombie-attaquer
   let cible one-of proies-visibles distance-contact
   let attaquant self
-  if cible != nobody [ ask cible [ detecter-et-defendre attaquant ] ]
+  if cible != nobody [
+    ;; Signaler avant la defense : alerte conservee si l attaquant meurt.
+    appeler-horde cible
+    ask cible [ detecter-et-defendre attaquant ]
+  ]
 end
 
 ;; Humains qu'un zombie peut voir et attaquer dans ce rayon : seulement ceux en sortie
@@ -88,7 +95,7 @@ end
 
 ;; Parametres fixes du zombie, regroupes ici pour etre modifies (ou mis en slider) au meme endroit
 to-report vitesse-zombie     ;; patchs par tick (un humain fait 1 patch par tick)
-  report reglage-vitesse-zombie   ;; 0.5, fixee par setup (appliquer-parametres-zombies, it3_B)
+  report reglage-vitesse-zombie   ;; 1.25, fixee par setup (appliquer-parametres-zombies, it3_B)
 end
 
 to-report distance-contact   ;; distance d'attaque, en patchs

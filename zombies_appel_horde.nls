@@ -1,0 +1,50 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Une attaque signale une position aux zombies voisins.
+;; La derniere attaque recue remplace la precedente.
+;; Pas de retransmission du signal pendant le deplacement.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+to-report rayon-appel-horde
+  report 5
+end
+
+to-report duree-alerte-horde
+  report 12
+end
+
+;; Contexte zombie. La position reste valide si l'humain disparait.
+to appeler-horde [ humain-cible ]
+  let destination [ patch-here ] of humain-cible
+  let expiration ticks + duree-alerte-horde
+  foreach sort (other zombies in-radius rayon-appel-horde) [ voisin ->
+    ask voisin [
+      set cible-horde destination
+      set fin-alerte-horde expiration
+      set color ifelse-value alerte-horde-active? [ red ] [ violet ]
+    ]
+  ]
+end
+
+to-report alerte-horde-active?
+  report cible-horde != nobody and ticks < fin-alerte-horde
+    and patch-here != cible-horde
+end
+
+;; Reutiliser le deplacement existant autour des obstacles et bords.
+to rejoindre-horde
+  face cible-horde
+  avancer-zombie
+  if patch-here = cible-horde [
+    set cible-horde nobody
+    set fin-alerte-horde 0
+  ]
+end
+
+;; Mise a jour visuelle sans tirage aleatoire, apres chaque tick.
+to actualiser-couleurs-horde
+  foreach sort zombies [ z ->
+    ask z [
+      set color ifelse-value alerte-horde-active? [ red ] [ violet ]
+    ]
+  ]
+end
