@@ -18,13 +18,18 @@ Ce README explique comment utiliser le dépôt. Le raisonnement scientifique (qu
 | 4 | stratégies de groupe (groupe fixe, groupe adaptatif) | parties A, B et C écrites, `tester-it4` vrai (critères 1 à 4) ; famine du groupe fixe expliquée et corrigée (vivres à laisser) |
 | 5 | sensibilité, données Covid-19, calibration, validation | abandonnée |
 
-**Zombies éternels (11 décembre 2026, branche `zombies-eternels`)** : la durée de vie des zombies est retirée (curseurs `duree-vie-zombie` et `gain-attaque-zombie`, compteur `nb-zombies-vieux`, `zombie-se-nourrir`). Un zombie ne disparaît plus que détruit par une défense réussie. Le même jour : les zombies ignorent les infectés, l'appel à la horde (Amandine), la vitesse 1,25, les visuels, le placement espacé et l'attraction par le bruit (Soumia) ont été intégrés. `tester-it1` à `tester-it4` restent vrais (référence de `tester-it1` régénérée pour les nouvelles cartes) ; `it2-calibration-defense` et la partie 3B ont été remesurées sur ce modèle. Les autres chiffres des itérations 2 à 4 (courbes, comparaison des stratégies, balayages de la partie B) ont été mesurés avec la durée de vie : ils sont à refaire avant d'être cités dans le rapport (voir « Refaire les courbes et figures »).
+**Zombies éternels (11 décembre 2026, branche `zombies-eternels`)** : la durée de vie des zombies est retirée (curseurs `duree-vie-zombie` et `gain-attaque-zombie`, compteur `nb-zombies-vieux`, `zombie-se-nourrir`). Un zombie ne disparaît plus que détruit par une défense réussie. Le même jour : les zombies ignorent les infectés, l'appel à la horde (Amandine), la vitesse 1,25, les visuels, le placement espacé et l'attraction par le bruit (Soumia) ont été intégrés. `tester-it1` à `tester-it4` restent vrais (référence de `tester-it1` régénérée pour les nouvelles cartes) ; `it2-calibration-defense`, la partie 3B, les courbes des itérations 2 et 3, la carte de densité, la comparaison des stratégies et le rayon de repérage ont été remesurés sur ce modèle, et toutes les figures régénérées. Seule la synthèse `results/validation_reglages.csv` date encore d'avant.
 
 ## Prérequis
 
 - NetLogo 7.0.4.
 - Les extensions `sound` (fournie avec NetLogo) et `audio-local` (dossier `audio-local/` du dépôt).
-- Python 3 pour les figures : `pip install -r requirements.txt` (pandas, matplotlib).
+- Python 3 pour les figures, dans un environnement virtuel (`.venv/`, ignoré par git) :
+
+  ```powershell
+  python -m venv .venv
+  .venv\Scripts\python -m pip install -r requirements.txt
+  ```
 
 ## Lancer le modèle
 
@@ -114,38 +119,40 @@ Lancer une expérience sans interface sous Windows (exemple pour `it2-courbes`, 
 
 Un test du dossier `tests/` se lance de la même façon avec `--setup-file tests/it2_A_zombies.xml --experiment s`. Attention : en ligne de commande, une erreur NetLogo arrête le test sans message et la commande se termine quand même avec le code 0. Un test n'est réussi que si toutes ses lignes « : true » sont affichées.
 
-## Refaire les courbes et figures (cluster skinner)
+## Refaire les courbes et figures
 
-Les courbes de l'itération 2, les courbes et la carte de densité de l'itération 3, la comparaison des stratégies et le balayage du rayon de l'itération 4 ont été mesurés avant les changements du 11 décembre : ils sont à relancer sur le cluster skinner de l'université. Le script `netlogo-headless` fourni avec NetLogo indique lui-même le dossier des extensions (c'est le cas du `.bat` de Windows ; à vérifier dans le `.sh` du cluster, sinon ajouter `-Dnetlogo.extensions.dir=$NETLOGO/extensions` comme ci-dessus). Depuis la racine du dépôt (remplacer `$NETLOGO` par le dossier d'installation de NetLogo sur le cluster) :
+Toutes les figures de `figures/` ont été régénérées le 11 décembre 2026 sur le modèle final. Pour les refaire, lancer les expériences sans interface (commande ci-dessus, avec `--threads` selon la machine), puis les scripts avec le Python du `.venv` :
 
-```bash
-$NETLOGO/netlogo-headless.sh --model "$PWD/Projet_zombies_base.nlogox" --experiment it2-courbes --threads 8 --table results/it2_courbes.csv
-$NETLOGO/netlogo-headless.sh --model "$PWD/Projet_zombies_base.nlogox" --experiment it3-courbes --threads 8 --table results/it3_courbes.csv
-$NETLOGO/netlogo-headless.sh --model "$PWD/Projet_zombies_base.nlogox" --experiment it3-densite --threads 8 --table results/it3_densite.csv
-$NETLOGO/netlogo-headless.sh --model "$PWD/Projet_zombies_base.nlogox" --experiment it4-comparaison --threads 8 --table results/it4_comparaison.csv
-$NETLOGO/netlogo-headless.sh --model "$PWD/Projet_zombies_base.nlogox" --experiment it4-B-rayon --threads 8 --table results/it4_B_rayon.csv
-```
+| Expérience | Table | Script | Produit |
+|---|---|---|---|
+| `it2-courbes` | `results/it2_courbes.csv` | `analyse/courbes_it2.py` | `figures/it2_courbes.png` |
+| `it2-calibration-defense` | `results/it2_calibration_defense.csv` | `analyse/calibration_defense.py` | `figures/it2_calibration_defense.png` |
+| `it3-courbes`, `it3-densite` | `results/it3_courbes.csv`, `results/it3_densite.csv` | `analyse/carte_densite_it3.py` | `figures/it3_courbes.png`, `figures/it3_carte_densite.png` |
+| `it4-comparaison` | `results/it4_comparaison.csv` | `analyse/comparaison_strategies_it4.py` | `figures/it4_comparaison.png` |
+| `it4-B-rayon` | `results/it4_B_rayon.csv` | `analyse/rayon_reperage_it4.py` | `results/it4_B_rayon_synthese.csv` |
 
-Puis, avec pandas et matplotlib installés :
+Résultats sur le modèle final (100 graines par stratégie, 20 zombies, 30 obstacles, invariants vrais dans toutes les simulations) :
 
-| Script | Lit | Produit |
-|---|---|---|
-| `python analyse/courbes_it2.py` | `results/it2_courbes.csv` | `figures/it2_courbes.png` |
-| `python analyse/calibration_defense.py` | `results/it2_calibration_defense.csv` (déjà à jour) | `figures/it2_calibration_defense.png` |
-| `python analyse/carte_densite_it3.py` | `results/it3_courbes.csv`, `results/it3_densite.csv` | `figures/it3_courbes.png`, `figures/it3_carte_densite.png` |
-| `python analyse/comparaison_strategies_it4.py` | `results/it4_comparaison.csv` | `figures/it4_comparaison.png` |
-| `python analyse/rayon_reperage_it4.py` | `results/it4_B_rayon.csv` | `results/it4_B_rayon_synthese.csv` |
+| Stratégie | Survivants à 720 ticks (± IC 95 %) | Retours qui ramènent un infecté | Nourriture nette par humain parti |
+|---|---:|---:|---:|
+| individuelle | 85,0 % ± 1,0 | 67 % | 35,2 |
+| groupe fixe | **90,7 % ± 1,8** | 15 % | 15,2 |
+| groupe adaptatif | 86,2 % ± 1,4 | 55 % | 33,9 |
 
-`analyse/validation_reglages.py --lancer` ne fonctionne plus en l'état : il copie seulement les `.nls` dans un dossier temporaire (sans `audio-local/`), utilise le chemin Windows de NetLogo et n'indique pas le dossier des extensions.
+Le groupe fixe garde 5,7 points de survivants de plus que la stratégie individuelle (IC 95 % de l'écart : ± 1,8), le groupe adaptatif 1,3 point (± 1,2). Le groupe fixe protège mieux (peu de retours infectés) mais rapporte moins de nourriture par sortie et connaît un peu plus de famine (0,47 mort contre 0,15). Pour le groupe adaptatif, les survivants montent avec le rayon de repérage : 85,0 % à 0, 86,3 % à 3 (`portee-detection`), 91,2 % à 12.
+
+Autres chiffres : 84,9 humains et 25,8 zombies au jour 30 sans obstacle (`it2-courbes`, 20 graines) ; avec 30 obstacles, 85,8 humains et 23,8 zombies, aucun passage sur un obstacle et aucun zombie immobile (`it3-courbes`). Les zombies passent 22,8 % de leur temps sur le bord de la carte, qui ne fait que 11,8 % de la surface.
+
+`analyse/validation_reglages.py --lancer` ne fonctionne plus en l'état : il copie seulement les `.nls` dans un dossier temporaire (sans `audio-local/`) et n'indique pas le dossier des extensions.
 
 ## Limites connues
 
 - Pas de données réelles : l'itération 5 (sensibilité, données Covid-19, calibration, validation) a été abandonnée. Les paramètres sont fixés par des balayages et des critères de plausibilité, pas par une calibration.
 - Les zombies ne repèrent pas les humains infectés (`proies-visibles`, `it2_A`) : ils ne les poursuivent ni ne les attaquent, donc un infecté ne peut plus être tué par un zombie ni le détruire en se défendant. Il rentre et se transforme ou meurt à la colonie.
-- Les zombies sont éternels : ils ne meurent ni de vieillesse ni de faim, et seule une défense réussie les détruit. C'est l'hypothèse du TP5 « le zombie n'a pas besoin de nourriture ». Une attaque peut tuer l'humain (`proba-mort-attaque`) sans nourrir le zombie : le couplage proie-prédateur ne passe plus que par les transformations et les défenses. Les courbes de l'itération 2 (`figures/it2_courbes.png`) datent d'avant ce changement et sont à refaire.
+- Les zombies sont éternels : ils ne meurent ni de vieillesse ni de faim, et seule une défense réussie les détruit. C'est l'hypothèse du TP5 « le zombie n'a pas besoin de nourriture ». Une attaque peut tuer l'humain (`proba-mort-attaque`) sans nourrir le zombie : le couplage proie-prédateur ne passe plus que par les transformations et les défenses. 
 - Le TP5 dit que l'humain choisit « le point le plus proche dont le stock est strictement positif » ; le modèle choisit le plus proche **rentable** (correction de l'itération 1), pour qu'aucune sortie ne coûte plus qu'elle ne rapporte. Écart à justifier dans le rapport.
 - Un critère de l'itération 1 est évalué statistiquement (au moins 18 simulations sur 20). Depuis la réservation du stock, aucune des 20 graines ne connaît plus de famine : celle de la graine 8, attribuée à la malchance, venait d'un point vidé par une autre colonie.
-- `proba-defense` (0,125) : le critère de calibrage (zombies présents à 720 ticks dans au moins 50 % des simulations, humains éteints dans au plus 10 %) est rempli pour toutes les valeurs de 0 à 0,5 et ne départage plus. Sur le modèle complet du 11 décembre (zombies éternels qui ignorent les infectés, horde, vitesse 1,25, placement espacé, attraction par le bruit ; 100 graines par valeur), il reste des zombies dans au moins 99 % des simulations pour toutes les valeurs, et aucune simulation ne perd tous ses humains. À 0,125 : 24 zombies et 85 à 86 humains à 720 ticks, contre 2,9 zombies et 88 à 89 humains avant ces changements. Le nombre de zombies au jour 30 baisse régulièrement avec la défense (30 à 0, 9 à 11 à 0,5), les humains montent de 83 à 94. Le choix de 0,125 reste à justifier en équipe, par exemple parce qu'elle garde un peu plus de zombies qu'au départ. La figure `figures/it2_calibration_defense.png` est à régénérer (`analyse/calibration_defense.py`, voir « Refaire les courbes et figures »).
+- `proba-defense` (0,125) : le critère de calibrage (zombies présents à 720 ticks dans au moins 50 % des simulations, humains éteints dans au plus 10 %) est rempli pour toutes les valeurs de 0 à 0,5 et ne départage plus. Sur le modèle complet du 11 décembre (zombies éternels qui ignorent les infectés, horde, vitesse 1,25, placement espacé, attraction par le bruit ; 100 graines par valeur), il reste des zombies dans au moins 99 % des simulations pour toutes les valeurs, et aucune simulation ne perd tous ses humains. À 0,125 : 24 zombies et 85 à 86 humains à 720 ticks, contre 2,9 zombies et 88 à 89 humains avant ces changements. Le nombre de zombies au jour 30 baisse régulièrement avec la défense (30 à 0, 9 à 11 à 0,5), les humains montent de 83 à 94. Le choix de 0,125 reste à justifier en équipe, par exemple parce qu'elle garde un peu plus de zombies qu'au départ. Figure : `figures/it2_calibration_defense.png`.
 - **Vivres à laisser** (`vivres-a-laisser`, `it1_B`) : un départ, seul ou en groupe, doit laisser à la colonie une journée de consommation pour ceux qui restent. Sans cette règle, un groupe de 5 pouvait vider le stock et ceux restés à la colonie mouraient tous au repas suivant. La comparaison des stratégies en dépend directement : règle à justifier dans le rapport.
 
 
