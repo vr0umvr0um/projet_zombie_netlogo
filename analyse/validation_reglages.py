@@ -13,6 +13,7 @@ par cause, naissances, sorties terminees et deficitaires.
 Usage, depuis la racine du depot :
     python analyse/validation_reglages.py --lancer     # lance les simulations (environ 30 minutes)
     python analyse/validation_reglages.py              # synthese seulement, a partir des tables
+    python analyse/validation_reglages.py --lancer --series z_nb-obstacles s_nb-obstacles   # quelques series
 
 Les tables brutes vont dans results/validation_reglages/ (non versionnees, regenerables) et la
 synthese dans results/validation_reglages.csv.
@@ -86,7 +87,7 @@ setup</setup>
 """
 
 
-def lancer(threads):
+def lancer(threads, noms):
     """Copie le modele dans un dossier temporaire, y ajoute les experiences et les lance."""
     TABLES.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as dossier:
@@ -100,6 +101,8 @@ def lancer(threads):
                                                encoding="utf-8")
         java = NETLOGO / "runtime" / "bin" / "java"
         for nom, _, _ in series():
+            if noms and nom not in noms:
+                continue
             table = TABLES / f"{nom}.csv"
             print(f"{nom} ...", flush=True)
             subprocess.run([str(java), "-Xmx6g", "-cp", str(NETLOGO / "app" / "*"), "org.nlogo.headless.Main",
@@ -153,7 +156,8 @@ if __name__ == "__main__":
     arguments = argparse.ArgumentParser()
     arguments.add_argument("--lancer", action="store_true", help="lancer les simulations avant la synthese")
     arguments.add_argument("--threads", type=int, default=8)
+    arguments.add_argument("--series", nargs="+", help="relancer seulement ces series (ex. z_nb-obstacles)")
     options = arguments.parse_args()
     if options.lancer:
-        lancer(options.threads)
+        lancer(options.threads, options.series)
     synthese()
