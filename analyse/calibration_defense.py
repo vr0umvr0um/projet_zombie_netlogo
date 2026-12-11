@@ -10,10 +10,11 @@ chaque valeur, calcule :
 Affiche le tableau et sauvegarde figures/it2_calibration_defense.png.
 
 Depuis que la colonie protege ses habitants (seuls les humains en sortie sont attaques), le critere
-est rempli pour toutes les valeurs : il ne departage plus. Depuis que les zombies sont eternels
-et ignorent les infectes (11 decembre 2026), il reste des zombies dans toutes les simulations,
-et leur nombre a 720 ticks baisse avec la defense (28 a 0, 23,5 a 0,125, 12,5 a 0,5). 0,125 garde
-un peu plus de zombies qu'au depart ; ce choix reste a justifier en equipe.
+est rempli pour toutes les valeurs : il ne departage plus. Depuis que les zombies sont eternels,
+ignorent les infectes, appellent la horde et vont a 1,25 patch par tick (11 decembre 2026), il reste
+des zombies dans au moins 99 % des simulations, et leur nombre a 720 ticks baisse avec la defense
+(31 a 0, 25 a 0,125, 9 a 0,5). 0,125 garde un peu plus de zombies qu'au depart ; ce choix reste a
+justifier en equipe.
 
 Usage, depuis la racine du depot :
     python analyse/calibration_defense.py
