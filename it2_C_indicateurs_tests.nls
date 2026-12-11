@@ -74,14 +74,9 @@ to preparer-test
   ask turtles [ die ]
 end
 
-;; Une attaque isolee : un humain sain et un zombie sur le meme patch.
-;; L'humain est en sortie (mission "aller") : un humain a la colonie est a l'abri (proies-visibles, it2_A).
+;; Une attaque isolee : un humain sain de mission m ("aller", "retour" ou "colonie") et un zombie
+;; sur le meme patch. Un humain a la colonie est a l'abri (proies-visibles, it2_A).
 ;; Renvoie l'issue : "defense" (zombie detruit), "tue" (humain tue par le zombie), "infecte" ou "indemne".
-to-report resultat-attaque
-  report resultat-attaque-sur "aller"
-end
-
-;; Meme attaque isolee, l'humain ayant la mission m ("aller", "retour" ou "colonie").
 to-report resultat-attaque-sur [ m ]
   let h nobody
   let z nobody
