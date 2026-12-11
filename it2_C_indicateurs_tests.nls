@@ -130,11 +130,7 @@ to-report frequences-attaque-sur [ m n p-defense p-mort p-infection ]
   set proba-defense ancienne-defense
   set proba-mort-attaque ancienne-mort
   set proba-infection ancienne-infection
-  let nb-defenses length filter [ r -> r = "defense" ] res
-  let nb-infectes-attaque length filter [ r -> r = "infecte" ] res
-  let nb-indemnes length filter [ r -> r = "indemne" ] res
-  let nb-tues length filter [ r -> r = "tue" ] res
-  report (list (nb-defenses / n) (nb-infectes-attaque / n) (nb-indemnes / n) (nb-tues / n))
+  report map [ issue -> (length filter [ r -> r = issue ] res) / n ] [ "defense" "infecte" "indemne" "tue" ]
 end
 
 ;; n humains infectes depuis delai-transformation ticks (avant = 0 tick) : issue de l'infection.
