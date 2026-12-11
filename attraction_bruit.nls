@@ -1,0 +1,71 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; SOUMIA : attraction par le bruit (essai local).
+;; Priorite : contact, humain visible, bruit, errance.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;; Une defense reussie correspond au tir qui detruit le zombie attaquant.
+;; La position du son reste celle du tir, meme si l'humain repart.
+to signaler-defense-bruyante
+  set nb-tirs nb-tirs + 1
+  set tir-ce-tick? true
+  if attraction-bruit? [
+    ask patch-here [ set intensite-bruit intensite-tir ]
+  ]
+end
+
+;; Un tick = une heure du modele. Valeur provisoire a discuter avec le groupe.
+to-report intensite-tir
+  report 6
+end
+
+to diminuer-bruits
+  ;; Ordre fixe : aucune modification des tirages aleatoires quand l'option est coupee.
+  foreach sort patches with [intensite-bruit > 0] [ p ->
+    ask p [ set intensite-bruit max (list 0 (intensite-bruit - 1)) ]
+  ]
+  if not attraction-bruit? [
+    foreach sort patches with [intensite-bruit > 0] [ p ->
+      ask p [ set intensite-bruit 0 ]
+    ]
+  ]
+end
+
+;; Le zombie entend un point si sa distance ne depasse pas l'intensite restante.
+;; Parmi les sons audibles : le plus fort, puis le plus proche, puis l'ordre des cases.
+to-report bruit-audible
+  let cible nobody
+  let force-max 0
+  let distance-min 100000
+  foreach sort patches with [intensite-bruit > 0] [ p ->
+    let force [intensite-bruit] of p
+    let ecart distance p
+    if ecart <= force and (force > force-max or (force = force-max and ecart < distance-min)) [
+      set cible p
+      set force-max force
+      set distance-min ecart
+    ]
+  ]
+  report cible
+end
+
+to zombie-suivre-bruit
+  let cible bruit-audible
+  if cible != nobody and distance cible > 0 [
+    face cible
+    ;; Le mouvement et le contournement des obstacles existants sont conserves.
+    avancer-zombie
+  ]
+end
+
+;; Le son reel est joue uniquement par go-visuel, jamais par les simulations en lot.
+;; Plusieurs tirs dans un meme tick donnent un seul son pour eviter la superposition.
+to jouer-tir
+  carefully [
+    audio-local:jouer "sons/tir.wav"
+    set erreur-son ""
+  ] [
+    set erreur-son error-message
+    set son-tirs? false
+    print (word "Son indisponible : " erreur-son)
+  ]
+end

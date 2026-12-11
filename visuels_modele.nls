@@ -1,0 +1,124 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; HABILLAGE LOCAL : formes et couleurs seulement.
+;; Aucun nouvel agent, aucune modification des stocks ni des comportements.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+to actualiser-visuels
+  ;; Les dessins ne doivent pas changer les tirages de la simulation.
+  with-local-randomness [
+    foreach sort humains [ h ->
+      ask h [
+        set shape ifelse-value (mission = "colonie") ["humain-visuel"] ["humain-arme-visuel"]
+        set color ifelse-value (etat = "infecte") [orange] [sky]
+        set size 1.35
+      ]
+    ]
+    foreach sort zombies [ z ->
+      ask z [ set shape "zombie-visuel" set color green set size 1.35 ]
+    ]
+    foreach sort colonies [ c ->
+      ask c [ set shape "colonie-visuelle" set size 2.6 set label-color white ]
+    ]
+    foreach sort patches with [type-patch = "ravitaillement" or type-patch = "obstacle"] [ p ->
+      ask p [ set pcolor (rgb 110 77 48) ]
+    ]
+
+    ;; Garder les etiquettes courtes d'origine sur les colonies.
+    foreach sort patches with [plabel != ""] [ p -> ask p [ set plabel "" ] ]
+
+    ;; Les caisses sont des empreintes sur le dessin, pas de nouveaux agents.
+    ;; Une colonie sert de pinceau puis retrouve exactement sa position et son aspect.
+    clear-drawing
+    if any? colonies [
+      ask first sort colonies [
+        let ancien-x xcor
+        let ancien-y ycor
+        let ancienne-forme shape
+        let ancienne-couleur color
+        let ancienne-taille size
+        let ancienne-etiquette label
+        set label ""
+        set size 1.6
+        foreach sort patches with [type-patch = "ravitaillement" or type-patch = "obstacle"] [ p ->
+          move-to p
+          ifelse [type-patch] of p = "obstacle" [
+            set shape "rocher-visuel"
+            set color gray
+            set size 1.15
+          ] [
+            set size 1.6
+            (ifelse
+              [stock-point] of p <= 0 [ set shape "caisse-vide" set color gray ]
+              [stock-point] of p >= 0.5 * [stock-max-point] of p [ set shape "caisse-pleine" set color green ]
+              [ set shape "caisse-faible" set color orange ])
+          ]
+          dessiner-dans-cadre
+        ]
+        setxy ancien-x ancien-y
+        set shape ancienne-forme
+        set color ancienne-couleur
+        set size ancienne-taille
+        set label ancienne-etiquette
+      ]
+    ]
+    ;; Anneaux orange : position du tir, puis disparition avec l'intensite.
+    if attraction-bruit? and any? colonies [
+      ask first sort colonies [
+        let ancien-x xcor
+        let ancien-y ycor
+        let ancienne-forme shape
+        let ancienne-couleur color
+        let ancienne-taille size
+        let ancienne-etiquette label
+        set label ""
+        set shape "onde-bruit"
+        set size 1.8
+        foreach sort patches with [intensite-bruit > 0] [ p ->
+          move-to p
+          set color orange - 3 + [intensite-bruit] of p / 2
+          dessiner-dans-cadre
+        ]
+        setxy ancien-x ancien-y
+        set shape ancienne-forme
+        set color ancienne-couleur
+        set size ancienne-taille
+        set label ancienne-etiquette
+      ]
+    ]
+
+    ;; Dessiner les personnages a taille normale, puis masquer leur forme technique.
+    foreach sort turtles [ t ->
+      ask t [
+        if not hidden? [
+          dessiner-dans-cadre
+
+        ]
+        set shape "forme-invisible"
+        ;; Les etiquettes des colonies restent sur la couche des agents, au-dessus du dessin.
+        ;; Les etiquettes sont ajoutees ensuite, au premier plan.
+      ]
+    ]
+    foreach sort colonies [ c ->
+      ask c [
+        audio-local:etiquette label xcor ycor size
+        set label ""
+      ]
+    ]
+  ]
+end
+
+
+;; Decaler uniquement le dessin vers l'interieur ; restaurer aussitot la position.
+to dessiner-dans-cadre
+  let ancien-x xcor
+  let ancien-y ycor
+  let marge size / sqrt 2 + 0.05
+  let dessin-x max (list (min-pxcor - 0.5 + marge) (min (list (max-pxcor + 0.5 - marge) xcor)))
+  ;; Petit decalage au-dessus du texte, inclus dans la marge reservee.
+  let hauteur-dessin ycor
+
+  let dessin-y max (list (min-pycor - 0.5 + marge) (min (list (max-pycor + 0.5 - marge) hauteur-dessin)))
+  setxy dessin-x dessin-y
+  stamp
+  setxy ancien-x ancien-y
+end

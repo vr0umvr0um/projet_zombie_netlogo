@@ -11,21 +11,34 @@ to setup-environnement
     set type-patch "vide"
     set stock-point 0
     set stock-max-point 0
-    set pcolor brown
+    set pcolor (rgb 110 77 48)
   ]
 
-  ;; Placer les obstacles au hasard
-  ask n-of nb-obstacles patches [
-    set type-patch "obstacle"
-    set pcolor gray
+  ;; Choisir les emplacements un par un : une case libre ne suffit pas,
+  ;; le dessin doit aussi avoir assez de place autour de lui.
+  repeat nb-obstacles [
+    let emplacement one-of patches with [
+      case-interieure? 1
+      and type-patch = "vide"
+      and not any? (patches in-radius 1.1) with [type-patch != "vide"]
+    ]
+    if emplacement = nobody [ error "Pas assez de place pour espacer les rochers." ]
+    ask emplacement [ set type-patch "obstacle" set pcolor gray ]
   ]
 
-  ;; Placer les points de ravitaillement hors des obstacles
-  ask n-of nb-points-ravitaillement patches with [type-patch = "vide"] [
-    set type-patch "ravitaillement"
-    set stock-point stock-initial-point
-    set stock-max-point stock-initial-point
-    set pcolor green
+  repeat nb-points-ravitaillement [
+    let emplacement one-of patches with [
+      case-interieure? 1
+      and type-patch = "vide"
+      and not any? (patches in-radius 1.6) with [type-patch != "vide"]
+    ]
+    if emplacement = nobody [ error "Pas assez de place pour espacer les reserves." ]
+    ask emplacement [
+      set type-patch "ravitaillement"
+      set stock-point stock-initial-point
+      set stock-max-point stock-initial-point
+      set pcolor green
+    ]
   ]
 end
 
@@ -35,7 +48,9 @@ to setup-colonies
   repeat nb-colonies [
     ;; Choisir une case libre, assez loin des autres colonies
     let emplacement one-of patches with [
-      type-patch = "vide"
+      case-interieure? 2
+      and type-patch = "vide"
+      and not any? (patches in-radius 3.2) with [type-patch = "obstacle"]
       and not any? colonies in-radius 6
       and not any? (patches in-radius 3) with [
         type-patch = "ravitaillement"
@@ -170,3 +185,10 @@ to mourir [ cause ]
   die
 end
 
+
+;; Marge en cases pour que les dessins restent entiers sans etre decales au bord.
+;; Cette procedure est appelee par un patch.
+to-report case-interieure? [marge]
+  report pxcor >= min-pxcor + marge and pxcor <= max-pxcor - marge
+    and pycor >= min-pycor + marge and pycor <= max-pycor - marge
+end

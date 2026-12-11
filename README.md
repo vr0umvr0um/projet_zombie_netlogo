@@ -106,3 +106,14 @@ La figure obtenue est `figures/it2_courbes.png`.
 - Un critère de l'itération 1 est évalué statistiquement (au moins 18 simulations sur 20). Depuis la réservation du stock, aucune des 20 graines ne connaît plus de famine : celle de la graine 8, attribuée à la malchance, venait d'un point vidé par une autre colonie.
 - `proba-defense` (0,125) : le critère de calibrage (zombies présents à 720 ticks dans au moins 50 % des simulations, humains éteints dans au plus 10 %) est rempli pour toutes les valeurs de 0 à 0,5 et ne départage plus. 0,125 garde des zombies dans plus de 90 % des simulations, avec et sans obstacles, sans saturer la survie (`analyse/calibration_defense.py`).
 - **Vivres à laisser** (`vivres-a-laisser`, `it1_B`) : un départ, seul ou en groupe, doit laisser à la colonie une journée de consommation pour ceux qui restent. Sans cette règle, un groupe de 5 pouvait vider le stock et ceux restés à la colonie mouraient tous au repas suivant. La comparaison des stratégies en dépend directement : règle à justifier dans le rapport.
+
+
+## Essais de Soumia : visuels et attraction par le bruit
+
+Cette branche ajoute les formes des personnages, des colonies, des rochers et des réserves, une carte plus grande à l'écran et des étiquettes courtes qui restent dans le cadre. Le nombre de cases du monde ne change pas. Le placement aléatoire des éléments fixes réserve désormais de l'espace entre les dessins ; les cartes obtenues diffèrent donc de celles de la version précédente.
+
+Une défense réussie produit un bruit à la position du tir. Son intensité commence à 6 et diminue de 1 par tick. Les zombies suivent le bruit audible le plus fort (puis le plus proche), après avoir donné la priorité aux humains au contact ou visibles. Ces réglages sont provisoires : un tick représente une heure du modèle. L'attraction et le son sont activés par `setup` ; le son est joué uniquement avec le bouton Simulation (`go-visuel`), jamais par les expériences utilisant `go`.
+
+Conserver `visuels_modele.nls`, `attraction_bruit.nls`, le dossier `audio-local` et `sons/tir.wav` à côté du modèle. Le petit composant Java fourni avec son code source assure l'affichage des étiquettes et lance `/usr/bin/afplay` pour le son sur macOS. Sur un autre système, la lecture audio reste à adapter ; une erreur de lecture coupe le son et laisse la simulation continuer. Quitter complètement NetLogo avant de rouvrir le modèle après une mise à jour de ce composant.
+
+Vérifications effectuées : quantités et espacements des objets sur 50 cartes, simulation complète de 720 ticks, attraction et portée du bruit, disparition du signal, priorité des humains visibles, étiquettes aux quatre coins (y compris les textes d'infection), et déclenchement audio depuis NetLogo. Les anciens résultats de comparaison ne valident pas ce nouveau comportement : il faut refaire les comparaisons avant toute calibration.

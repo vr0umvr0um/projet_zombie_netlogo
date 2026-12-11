@@ -42,6 +42,7 @@ to zombie-agir
     (ifelse
       any? proies-visibles distance-contact  [ zombie-attaquer ]
       any? proies-visibles portee-detection  [ zombie-poursuivre ]
+      attraction-bruit? and bruit-audible != nobody [ zombie-suivre-bruit ]
       [ zombie-errer ])
   ]
 end
