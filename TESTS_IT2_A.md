@@ -38,7 +38,7 @@ Les points ci-dessus ont évolué depuis ces premiers essais ; le texte d'origin
 
 ## Vérification avec des zombies éternels (Vanessa, 11 décembre 2026)
 
-Les essais ci-dessus ont été rejoués en headless sur la branche `zombies-eternels` (`tests/it2_A_zombies_eternels.xml`) :
+Les essais ci-dessus ont été rejoués en headless sur la branche `zombies-eternels` (`tests/it2_A_zombies.xml`) :
 
 | Test | Résultat |
 |---|---|
