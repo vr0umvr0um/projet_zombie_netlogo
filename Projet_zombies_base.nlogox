@@ -155,7 +155,6 @@ to go
   actualiser-visuels              ;; habillage local sans changer les agents
 
   tick
-  actualiser-couleurs-horde
 end
 
 ;; Version pour regarder la simulation (bouton "Simulation") : joue le son des tirs du tick.

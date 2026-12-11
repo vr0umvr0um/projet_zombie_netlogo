@@ -14,7 +14,7 @@ to actualiser-visuels
       ]
     ]
     foreach sort zombies [ z ->
-      ask z [ set shape "zombie-visuel" set color green set size 1.35 ]
+      ask z [ set shape "zombie-visuel" set color ifelse-value alerte-horde-active? [ red ] [ green ] set size 1.35 ]
     ]
     foreach sort colonies [ c ->
       ask c [ set shape "colonie-visuelle" set size 2.6 set label-color white ]

@@ -20,7 +20,6 @@ to appeler-horde [ humain-cible ]
     ask voisin [
       set cible-horde destination
       set fin-alerte-horde expiration
-      set color ifelse-value alerte-horde-active? [ red ] [ violet ]
     ]
   ]
 end
@@ -37,14 +36,5 @@ to rejoindre-horde
   if patch-here = cible-horde [
     set cible-horde nobody
     set fin-alerte-horde 0
-  ]
-end
-
-;; Mise a jour visuelle sans tirage aleatoire, apres chaque tick.
-to actualiser-couleurs-horde
-  foreach sort zombies [ z ->
-    ask z [
-      set color ifelse-value alerte-horde-active? [ red ] [ violet ]
-    ]
   ]
 end
