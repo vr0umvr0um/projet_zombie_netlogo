@@ -4,6 +4,7 @@
 ;;
 ;; Objectif : comparer la vitesse, la portee de detection
 ;; et la duree de vie, puis justifier les valeurs retenues.
+;; Depuis le 11 decembre, les zombies sont eternels : la duree de vie n'est plus un parametre.
 ;;
 ;; Methode : un parametre varie a la fois.
 ;; 100 simulations par valeur, graines 1 a 100,
@@ -52,6 +53,6 @@ to-report immobilite-max-pct
   report 100 * immo-max-part
 end
 
-;; Resultats (BILAN_IT3_B.md) : vitesse 0.5, portee 3, duree de vie 480 ticks.
-;; Seule la duree de vie de 240 ticks echoue au critere de persistance des zombies.
+;; Resultats (BILAN_IT3_B.md, mesures avec la duree de vie) : vitesse 0.5, portee 3, duree de vie 480 ticks.
+;; Seule la duree de vie de 240 ticks echouait au critere de persistance des zombies.
 ;; Avec le contournement de la partie A, aucun zombie immobile aux trois vitesses.

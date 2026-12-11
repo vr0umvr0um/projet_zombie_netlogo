@@ -9,8 +9,7 @@
 ;;
 ;; Issue d'une attaque, dans cet ordre (trois tirages independants) :
 ;;  1. defense (proba-defense) : le zombie attaquant est detruit ;
-;;  2. sinon, predation (proba-mort-attaque) : l'humain est tue et le zombie se nourrit
-;;     (zombie-se-nourrir, it2_A), comme le loup qui mange un mouton dans Wolf Sheep Predation ;
+;;  2. sinon, predation (proba-mort-attaque) : l'humain est tue ;
 ;;  3. sinon, infection (proba-infection) : l'humain devient infecte.
 ;; Probabilites globales : defense d ; mort (1 - d) x m ; infection (1 - d) x (1 - m) x i.
 to detecter-et-defendre [ attaquant ]
@@ -21,7 +20,6 @@ to detecter-et-defendre [ attaquant ]
         set nb-zombies-detruits nb-zombies-detruits + 1
       ]
       random-float 1 < proba-mort-attaque [
-        ask attaquant [ zombie-se-nourrir ]
         mourir "attaque"
       ]
       random-float 1 < proba-infection [

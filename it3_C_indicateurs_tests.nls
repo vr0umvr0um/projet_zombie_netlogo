@@ -261,7 +261,7 @@ to afficher-criteres-it3 [ resultats reference ]
     (item 0 reference = item 1 reference and item 1 reference > 0)
     " (" item 0 reference " lignes identiques sur " item 1 reference ")"
     ifelse-value (item 2 reference = "") [ "" ] [ (word " ; " item 2 reference) ])
-  print "5. vitesse, portee et duree de vie des zombies fixees et justifiees : a verifier (partie B)."
+  print "5. vitesse et portee des zombies fixees et justifiees : a verifier (partie B) ; zombies eternels, sans duree de vie."
   print "6. tester-it2 (sans obstacle) : a relancer a part, ses criteres doivent rester vrais."
 end
 

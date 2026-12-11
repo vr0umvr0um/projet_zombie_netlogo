@@ -74,15 +74,9 @@ to preparer-test
   ask turtles [ die ]
 end
 
-;; Age du zombie au moment de l'attaque isolee : permet de verifier zombie-se-nourrir.
-to-report age-test-zombie
-  report 100
-end
-
-;; Une attaque isolee : un humain sain et un zombie (age age-test-zombie) sur le meme patch.
+;; Une attaque isolee : un humain sain et un zombie sur le meme patch.
 ;; L'humain est en sortie (mission "aller") : un humain a la colonie est a l'abri (proies-visibles, it2_A).
-;; Renvoie [ issue  age-du-zombie-apres ] ; issue = "defense" (zombie detruit), "tue" (humain
-;; tue par le zombie), "infecte" ou "indemne" ; age -1 si le zombie a ete detruit.
+;; Renvoie l'issue : "defense" (zombie detruit), "tue" (humain tue par le zombie), "infecte" ou "indemne".
 to-report resultat-attaque
   report resultat-attaque-sur "aller"
 end
@@ -99,7 +93,6 @@ to-report resultat-attaque-sur [ m ]
   ]
   create-zombies 1 [
     initialiser-zombie
-    set age-zombie age-test-zombie
     move-to patch 0 0
     set z self
   ]
@@ -109,11 +102,9 @@ to-report resultat-attaque-sur [ m ]
 
   ;; un agent mort ne peut plus servir d'argument : on le retrouve par son numero
   let res "indemne"
-  let age-apres -1
   ifelse not any? zombies with [ who = numero-zombie ] [
     set res "defense"
   ] [
-    set age-apres [ age-zombie ] of one-of zombies with [ who = numero-zombie ]
     ifelse not any? humains with [ who = numero-humain ]
       [ set res "tue" ]
       [ if [ etat ] of h = "infecte" [ set res "infecte" ] ]
@@ -121,11 +112,10 @@ to-report resultat-attaque-sur [ m ]
 
   ask humains [ die ]
   ask zombies [ die ]
-  report (list res age-apres)
+  report res
 end
 
-;; Frequences [ defense infecte indemne tue ] sur n attaques, avec les probabilites donnees,
-;; puis la liste des ages des zombies apres les attaques ou l'humain a ete tue.
+;; Frequences [ defense infecte indemne tue ] sur n attaques, avec les probabilites donnees.
 ;; Les curseurs proba-defense, proba-mort-attaque et proba-infection sont restaures ensuite.
 to-report frequences-attaque [ n p-defense p-mort p-infection ]
   report frequences-attaque-sur "aller" n p-defense p-mort p-infection
@@ -145,13 +135,11 @@ to-report frequences-attaque-sur [ m n p-defense p-mort p-infection ]
   set proba-defense ancienne-defense
   set proba-mort-attaque ancienne-mort
   set proba-infection ancienne-infection
-  let issues map [ r -> item 0 r ] res
-  let nb-defenses length filter [ r -> r = "defense" ] issues
-  let nb-infectes-attaque length filter [ r -> r = "infecte" ] issues
-  let nb-indemnes length filter [ r -> r = "indemne" ] issues
-  let nb-tues length filter [ r -> r = "tue" ] issues
-  let ages-apres-repas map [ r -> item 1 r ] filter [ r -> item 0 r = "tue" ] res
-  report (list (nb-defenses / n) (nb-infectes-attaque / n) (nb-indemnes / n) (nb-tues / n) ages-apres-repas)
+  let nb-defenses length filter [ r -> r = "defense" ] res
+  let nb-infectes-attaque length filter [ r -> r = "infecte" ] res
+  let nb-indemnes length filter [ r -> r = "indemne" ] res
+  let nb-tues length filter [ r -> r = "tue" ] res
+  report (list (nb-defenses / n) (nb-infectes-attaque / n) (nb-indemnes / n) (nb-tues / n))
 end
 
 ;; n humains infectes depuis delai-transformation ticks (avant = 0 tick) : issue de l'infection.
@@ -222,7 +210,7 @@ to afficher-scenarios-it2
   let tol tolerance-frequence
 
   ;; --- critere 1 : scenarios d'attaque, probabilites [ defense mort infection ] ---
-  ;; frequences-attaque renvoie [ defense infecte indemne tue ages-apres-repas ]
+  ;; frequences-attaque renvoie [ defense infecte indemne tue ]
   preparer-test
   random-seed graine-scenarios
   let f-sans-effet frequences-attaque n 0 0 0
@@ -236,16 +224,12 @@ to afficher-scenarios-it2
   let f-mixte frequences-attaque n 0.3 0.2 0.5
   random-seed graine-scenarios
   let f-colonie frequences-attaque-sur "colonie" n 0 1 1
-  let age-attendu max (list 0 (age-test-zombie - gain-attaque-zombie))
-  let ages-repas remove-duplicates item 4 f-mort-sure
   print "--- Critere 1 : attaques isolees ---"
   print (word "defense 0, mort 0, infection 0 -> indemnes : " item 2 f-sans-effet " (attendu 1) : " (item 2 f-sans-effet = 1))
   print (word "defense 1                      -> defenses : " item 0 f-defense-sure " (attendu 1), tues " item 3 f-defense-sure
     ", infectes " item 1 f-defense-sure " : " (item 0 f-defense-sure = 1 and item 3 f-defense-sure = 0 and item 1 f-defense-sure = 0))
   print (word "defense 0, mort 0, infection 1 -> infectes : " item 1 f-infection-sure " (attendu 1) : " (item 1 f-infection-sure = 1))
   print (word "defense 0, mort 1              -> tues : " item 3 f-mort-sure " (attendu 1) : " (item 3 f-mort-sure = 1))
-  print (word "  le zombie se nourrit : age " age-test-zombie " -> " ages-repas
-    " (attendu " age-attendu ", gain-attaque-zombie " gain-attaque-zombie ") : " (ages-repas = (list age-attendu)))
   ;; attendu : defense 0,3 ; tues 0,7 x 0,2 = 0,14 ; infectes 0,7 x 0,8 x 0,5 = 0,28
   print (word "defense 0.3, mort 0.2, infection 0.5 -> defenses " precision item 0 f-mixte 3 " (attendu 0.3), tues "
     precision item 3 f-mixte 3 " (attendu 0.14), infectes " precision item 1 f-mixte 3 " (attendu 0.28), tolerance " tol " : "
@@ -292,8 +276,8 @@ to annoncer-test-it2
   print "Ce test verifie :"
   print (word "  1. attaques isolees (" nb-essais-attaque " attaques par cas, un humain en sortie et un zombie seuls, graine " graine-scenarios ") :"
     " sans defense, mort ni infection -> humain indemne ; defense 1 -> zombie toujours detruit ;"
-    " infection 1 (sans defense ni mort) -> toujours infecte ; mort 1 -> humain toujours tue et le zombie se nourrit"
-    " (son age recule de gain-attaque-zombie) ; defense 0,3, mort 0,2, infection 0,5 -> 0,3 / 0,14 / 0,28 +/- " tolerance-frequence " ;"
+    " infection 1 (sans defense ni mort) -> toujours infecte ; mort 1 -> humain toujours tue ;"
+    " defense 0,3, mort 0,2, infection 0,5 -> 0,3 / 0,14 / 0,28 +/- " tolerance-frequence " ;"
     " humain a la colonie -> jamais attaque (la colonie protege ses habitants) ;")
   print (word "  2. issue de l'infection (" nb-essais-attaque " infectes, graine " graine-scenarios ") : rien avant delai-transformation ; tous meurent ou se transforment apres ;"
     " part de morts = proba-mort-infection +/- " tolerance-frequence " ;")

@@ -18,6 +18,8 @@ Ce README explique comment utiliser le dépôt. Le raisonnement scientifique (qu
 | 4 | stratégies de groupe (groupe fixe, groupe adaptatif) | branche `iteration4` : parties A, B et C écrites, `tester-it4` vrai (critères 1 à 4) ; famine du groupe fixe expliquée et corrigée (vivres à laisser, `REPARTITION_IT4.md`) |
 | 5 | sensibilité, calibration, validation, rapport | à faire |
 
+**Zombies éternels (11 décembre 2026, branche `zombies-eternels`)** : la durée de vie des zombies est retirée (curseurs `duree-vie-zombie` et `gain-attaque-zombie`, compteur `nb-zombies-vieux`, `zombie-se-nourrir`). Un zombie ne disparaît plus que détruit par une défense réussie. `tester-it1` à `tester-it4` restent vrais et `it2-calibration-defense` a été remesurée. Les autres chiffres des itérations 2 à 4 (courbes, comparaison des stratégies, balayages de la partie B) ont été mesurés avec la durée de vie : ils sont à refaire avant d'être cités dans le rapport.
+
 ## Prérequis
 
 - NetLogo 7.0.4.
@@ -27,7 +29,7 @@ Ce README explique comment utiliser le dépôt. Le raisonnement scientifique (qu
 
 1. Ouvrir `Projet_zombies_base.nlogox` dans NetLogo (les fichiers `.nls` doivent rester dans le même dossier).
 2. Cliquer sur `setup`, puis sur `go` : la simulation s'arrête à 720 ticks (30 jours, 1 tick = 1 heure).
-3. Le curseur `delai-tick` règle la vitesse : pause en secondes après chaque tick (0,05 par défaut, soit environ 40 secondes pour les 30 jours ; 0 pour la vitesse maximale). Le curseur de vitesse de NetLogo, en haut de la fenêtre, agit aussi sur l'affichage. Le moniteur « Temps simulé » indique le jour et l'heure.
+3. Le curseur de vitesse de NetLogo, en haut de la fenêtre, règle la vitesse d'affichage. Le moniteur « Temps simulé » indique le jour et l'heure.
 4. Les autres curseurs règlent les paramètres ; le sélecteur `strategie` est prévu pour l'itération 4.
 
 Lecture de la carte : les humains présents à la colonie sont cachés et comptés dans l'étiquette de la maison (« 25 h (2 inf.) / 72 » : habitants, présents et en sortie, infectés, stock) ; la somme des étiquettes est donc égale au moniteur « Humains vivants ». Seuls les humains en sortie sont visibles (bleu ciel, orange s'ils sont infectés). Les zombies sont violets, de la même taille que les humains. La maison est bleue si son stock atteint `s-min`, bleu foncé en dessous, noire à zéro et grise sans habitant ; un point de ravitaillement passe du vert (plein) au noir (vide).
@@ -43,7 +45,7 @@ Réglages par défaut retenus :
 | `stock-initial-point` | 150 | `s-min` | 80 |
 | `regeneration-point` | 0,5 | `seuil-naissance` / `taux-naissance` | 80 / 0,01 |
 | `proba-defense` | 0,125 | `proba-infection` | 0,5 |
-| `proba-mort-attaque` | 0,1 | `gain-attaque-zombie` | 48 ticks |
+| `proba-mort-attaque` | 0,1 | | |
 
 ## Organisation du code
 
@@ -100,9 +102,9 @@ La figure obtenue est `figures/it2_courbes.png`.
 ## Limites connues
 
 - Les données Covid-19 ne sont pas encore intégrées : calibration et validation restent à faire (itération 5).
-- Les courbes de l'itération 2 n'oscillent pas. Une attaque peut tuer l'humain (`proba-mort-attaque`) et nourrir le zombie (`gain-attaque-zombie`), comme dans *Wolf Sheep Predation*. Depuis que la colonie protège ses habitants, les 20 zombies du départ meurent surtout de vieillesse (`duree-vie-zombie`, 480 ticks) et sont remplacés par les humains infectés en sortie qui se transforment. Le gain d'un repas compte peu, car les proies (humains en sortie) sont rares.
-- `zombie-se-nourrir` nuance l'hypothèse du TP5 « le zombie n'a pas besoin de nourriture » : il n'en a pas besoin pour vivre, mais un repas prolonge sa vie. À formuler ainsi dans le rapport.
+- Les zombies ne repèrent pas les humains infectés (`proies-visibles`, `it2_A`) : ils ne les poursuivent ni ne les attaquent, donc un infecté ne peut plus être tué par un zombie ni le détruire en se défendant. Il rentre et se transforme ou meurt à la colonie.
+- Les zombies sont éternels : ils ne meurent ni de vieillesse ni de faim, et seule une défense réussie les détruit. C'est l'hypothèse du TP5 « le zombie n'a pas besoin de nourriture ». Une attaque peut tuer l'humain (`proba-mort-attaque`) sans nourrir le zombie : le couplage proie-prédateur ne passe plus que par les transformations et les défenses. Les courbes de l'itération 2 (`figures/it2_courbes.png`) datent d'avant ce changement.
 - Le TP5 dit que l'humain choisit « le point le plus proche dont le stock est strictement positif » ; le modèle choisit le plus proche **rentable** (correction 11 de `CORRECTIONS_IT1_IT2.md`), pour qu'aucune sortie ne coûte plus qu'elle ne rapporte. Écart à justifier dans le rapport.
 - Un critère de l'itération 1 est évalué statistiquement (au moins 18 simulations sur 20). Depuis la réservation du stock, aucune des 20 graines ne connaît plus de famine : celle de la graine 8, attribuée à la malchance, venait d'un point vidé par une autre colonie.
-- `proba-defense` (0,125) : le critère de calibrage (zombies présents à 720 ticks dans au moins 50 % des simulations, humains éteints dans au plus 10 %) est rempli pour toutes les valeurs de 0 à 0,5 et ne départage plus. 0,125 garde des zombies dans plus de 90 % des simulations, avec et sans obstacles, sans saturer la survie (`analyse/calibration_defense.py`).
+- `proba-defense` (0,125) : le critère de calibrage (zombies présents à 720 ticks dans au moins 50 % des simulations, humains éteints dans au plus 10 %) est rempli pour toutes les valeurs de 0 à 0,5 et ne départage plus. Avec des zombies éternels qui ignorent les infectés (remesure du 11 décembre, 100 graines par valeur), il reste des zombies dans 100 % des simulations pour toutes les valeurs, et aucune simulation ne perd tous ses humains. À 0,125 : 23,5 zombies et 89 humains à 720 ticks, contre 2,9 zombies et 88 à 89 humains avant ces deux changements. Le nombre de zombies au jour 30 baisse régulièrement avec la défense (28 à 0, 12,5 à 0,5), les humains montent de 86 à 95. Le choix de 0,125 reste à justifier en équipe, par exemple parce qu'elle garde un peu plus de zombies qu'au départ. La figure `figures/it2_calibration_defense.png` est à régénérer (`analyse/calibration_defense.py`).
 - **Vivres à laisser** (`vivres-a-laisser`, `it1_B`) : un départ, seul ou en groupe, doit laisser à la colonie une journée de consommation pour ceux qui restent. Sans cette règle, un groupe de 5 pouvait vider le stock et ceux restés à la colonie mouraient tous au repas suivant. La comparaison des stratégies en dépend directement : règle à justifier dans le rapport.

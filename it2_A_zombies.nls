@@ -24,7 +24,6 @@ end
 ;; Un zombie issu d'un humain (transformer, hatch) copie ses variables : un humain present a la
 ;; colonie est cache, d'ou hidden? false. Meme taille que les humains, seule la couleur change.
 to initialiser-zombie
-  set age-zombie 0
   set shape "person"
   set color violet
   set size 1
@@ -32,18 +31,13 @@ to initialiser-zombie
   set hidden? false
 end
 
+;; Les zombies sont eternels : un zombie ne disparait que detruit par une defense reussie (it2_B).
 to zombie-agir
-  set age-zombie age-zombie + 1
-  ifelse age-zombie > duree-vie-zombie [
-    set nb-zombies-vieux nb-zombies-vieux + 1
-    die
-  ] [
-    ;; priorite : attaquer au contact (meme sans poursuite), puis poursuivre, puis errer
-    (ifelse
-      any? proies-visibles distance-contact  [ zombie-attaquer ]
-      any? proies-visibles portee-detection  [ zombie-poursuivre ]
-      [ zombie-errer ])
-  ]
+  ;; priorite : attaquer au contact (meme sans poursuite), puis poursuivre, puis errer
+  (ifelse
+    any? proies-visibles distance-contact  [ zombie-attaquer ]
+    any? proies-visibles portee-detection  [ zombie-poursuivre ]
+    [ zombie-errer ])
 end
 
 ;; Marche aleatoire a petits virages (comme Zombieland), sans entrer dans un obstacle
@@ -74,17 +68,9 @@ end
 ;; 100 graines) et la strategie de ravitaillement n'avait presque plus d'effet sur le risque.
 ;; Un infecte qui rentre peut encore se transformer a la colonie : le zombie apparait sur place,
 ;; puis ne s'en prend qu'aux humains qui sortent.
+;; Les zombies ne reperent pas les humains infectes : ils ne les poursuivent ni ne les attaquent.
 to-report proies-visibles [ rayon ]
-  report (humains in-radius rayon) with [ mission != "colonie" ]
-end
-
-;; Predation (appelee par detecter-et-defendre, it2_B, quand l'humain attaque est tue) : comme le
-;; loup de Wolf Sheep Predation qui gagne de l'energie en mangeant, le zombie gagne
-;; gain-attaque-zombie ticks de vie (son age recule, sans descendre sous 0).
-;; Le zombie vit donc plus longtemps quand les proies sont nombreuses : c'est le couplage
-;; proie-predateur qui manquait (avant, la duree de vie ne dependait pas des humains).
-to zombie-se-nourrir
-  set age-zombie max (list 0 (age-zombie - gain-attaque-zombie))
+  report (humains in-radius rayon) with [ mission != "colonie" and etat != "infecte" ]
 end
 
 ;; Meme vitesse et memes proies ; seul le passage autour des obstacles change (it3_A).
