@@ -13,6 +13,7 @@ par cause, naissances, sorties terminees et deficitaires.
 Usage, depuis la racine du depot :
     python analyse/validation_reglages.py --lancer     # lance les simulations (environ 30 minutes)
     python analyse/validation_reglages.py              # synthese seulement, a partir des tables
+    python analyse/validation_reglages.py --lancer --series z_nb-obstacles s_nb-obstacles   # quelques series
 
 Les tables brutes vont dans results/validation_reglages/ (non versionnees, regenerables) et la
 synthese dans results/validation_reglages.csv.
@@ -36,9 +37,9 @@ DEFAUTS = {
     "nb-points-ravitaillement": 16, "nb-obstacles": 30, "stock-initial-colonie": 100,
     "stock-initial-point": 150, "regeneration-point": 0.5, "s-min": 80, "capacite-transport": 50,
     "portee-detection": 3, "proba-infection": 0.5, "proba-defense": 0.125, "delai-transformation": 48,
-    "proba-mort-infection": 0.3, "duree-vie-zombie": 480, "consommation-jour": 0.25,
+    "proba-mort-infection": 0.3, "consommation-jour": 0.25,
     "taux-naissance": 0.01, "seuil-naissance": 80, "proba-mort-attaque": 0.1,
-    "gain-attaque-zombie": 48, "nb-zombies": 20,
+    "nb-zombies": 20,
 }
 VALEURS = {
     "nb-points-ravitaillement": [8, 12, 16, 24], "nb-obstacles": [0, 15, 30, 60],
@@ -46,16 +47,16 @@ VALEURS = {
     "regeneration-point": [0.25, 0.5, 1], "s-min": [40, 80, 120], "capacite-transport": [25, 50, 75],
     "portee-detection": [2, 3, 5], "proba-infection": [0.25, 0.5, 0.75], "proba-defense": [0, 0.125, 0.3],
     "delai-transformation": [24, 48, 96], "proba-mort-infection": [0.1, 0.3, 0.5],
-    "duree-vie-zombie": [240, 480, 720], "consommation-jour": [0.125, 0.25, 0.5],
+    "consommation-jour": [0.125, 0.25, 0.5],
     "taux-naissance": [0.005, 0.01, 0.02], "seuil-naissance": [40, 80, 120],
-    "proba-mort-attaque": [0, 0.1, 0.3], "gain-attaque-zombie": [0, 48, 96], "nb-zombies": [0, 10, 20, 40],
+    "proba-mort-attaque": [0, 0.1, 0.3], "nb-zombies": [0, 10, 20, 40],
 }
 CURSEURS_IT1 = ["nb-points-ravitaillement", "nb-obstacles", "stock-initial-colonie", "stock-initial-point",
                 "regeneration-point", "s-min", "capacite-transport", "consommation-jour",
                 "taux-naissance", "seuil-naissance"]
 METRIQUES = ["ticks", "invariants-ok?", "count humains", "count zombies", "nb-morts-attaque",
              "nb-morts-famine", "nb-morts-infection", "nb-transformations", "nb-zombies-detruits",
-             "nb-zombies-vieux", "nb-naissances", "nb-sorties-deficitaires", "nb-sorties-terminees"]
+             "nb-naissances", "nb-sorties-deficitaires", "nb-sorties-terminees"]
 
 
 def series():
@@ -86,19 +87,22 @@ setup</setup>
 """
 
 
-def lancer(threads):
+def lancer(threads, noms):
     """Copie le modele dans un dossier temporaire, y ajoute les experiences et les lance."""
     TABLES.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as dossier:
         dossier = Path(dossier)
         for fichier in RACINE.glob("*.nls"):
             shutil.copy(fichier, dossier)
+        shutil.copytree(RACINE / "audio-local", dossier / "audio-local")
         texte = MODELE.read_text(encoding="utf-8")
         ajout = "".join(experience_xml(*s) for s in series())
         (dossier / "modele.nlogox").write_text(texte.replace("</experiments>", ajout + "  </experiments>"),
                                                encoding="utf-8")
         java = NETLOGO / "runtime" / "bin" / "java"
         for nom, _, _ in series():
+            if noms and nom not in noms:
+                continue
             table = TABLES / f"{nom}.csv"
             print(f"{nom} ...", flush=True)
             subprocess.run([str(java), "-Xmx6g", "-cp", str(NETLOGO / "app" / "*"), "org.nlogo.headless.Main",
@@ -135,7 +139,6 @@ def synthese():
                 "naissances": g["nb-naissances"].mean(),
                 "sorties": g["nb-sorties-terminees"].mean(),
                 "sorties_deficitaires": int(g["nb-sorties-deficitaires"].sum()),
-                "zombies_vieux": g["nb-zombies-vieux"].mean(),
                 "zombies_detruits": g["nb-zombies-detruits"].mean(),
             })
     table = pd.DataFrame(lignes)
@@ -153,7 +156,8 @@ if __name__ == "__main__":
     arguments = argparse.ArgumentParser()
     arguments.add_argument("--lancer", action="store_true", help="lancer les simulations avant la synthese")
     arguments.add_argument("--threads", type=int, default=8)
+    arguments.add_argument("--series", nargs="+", help="relancer seulement ces series (ex. z_nb-obstacles)")
     options = arguments.parse_args()
     if options.lancer:
-        lancer(options.threads)
+        lancer(options.threads, options.series)
     synthese()

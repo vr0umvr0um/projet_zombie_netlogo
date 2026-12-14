@@ -136,9 +136,9 @@ to-report liste-invariants-violes
      (count humains + nb-transformations + nb-morts-infection + nb-morts-attaque + nb-morts-famine)
     [ set violes lput "conservation des humains" violes ]
 
-  ;; conservation des zombies : initiaux + transformes = vivants + detruits + morts de vieillesse
+  ;; conservation des zombies (eternels) : initiaux + transformes = vivants + detruits
   if (nb-zombies-initial + nb-transformations) !=
-     (count zombies + nb-zombies-detruits + nb-zombies-vieux)
+     (count zombies + nb-zombies-detruits)
     [ set violes lput "conservation des zombies" violes ]
 
   ;; sans zombie initial (et sans infecte initial), aucune infection n'apparait

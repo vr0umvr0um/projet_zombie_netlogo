@@ -24,7 +24,8 @@ end
 ;; Un zombie issu d'un humain (transformer, hatch) copie ses variables : un humain present a la
 ;; colonie est cache, d'ou hidden? false. Meme taille que les humains, seule la couleur change.
 to initialiser-zombie
-  set age-zombie 0
+  set cible-horde nobody
+  set fin-alerte-horde 0
   set shape "person"
   set color violet
   set size 1
@@ -32,18 +33,15 @@ to initialiser-zombie
   set hidden? false
 end
 
+;; Les zombies sont eternels : un zombie ne disparait que detruit par une defense reussie (it2_B).
 to zombie-agir
-  set age-zombie age-zombie + 1
-  ifelse age-zombie > duree-vie-zombie [
-    set nb-zombies-vieux nb-zombies-vieux + 1
-    die
-  ] [
-    ;; priorite : attaquer au contact (meme sans poursuite), puis poursuivre, puis errer
-    (ifelse
-      any? proies-visibles distance-contact  [ zombie-attaquer ]
-      any? proies-visibles portee-detection  [ zombie-poursuivre ]
-      [ zombie-errer ])
-  ]
+  ;; Priorite : contact, proie detectee, alerte de horde, bruit, puis errance.
+  (ifelse
+    any? proies-visibles distance-contact  [ zombie-attaquer ]
+    any? proies-visibles portee-detection  [ zombie-poursuivre ]
+    alerte-horde-active? [ rejoindre-horde ]
+    attraction-bruit? and bruit-audible != nobody [ zombie-suivre-bruit ]
+    [ zombie-errer ])
 end
 
 ;; Marche aleatoire a petits virages (comme Zombieland), sans entrer dans un obstacle
@@ -65,7 +63,11 @@ end
 to zombie-attaquer
   let cible one-of proies-visibles distance-contact
   let attaquant self
-  if cible != nobody [ ask cible [ detecter-et-defendre attaquant ] ]
+  if cible != nobody [
+    ;; Signaler avant la defense : alerte conservee si l attaquant meurt.
+    appeler-horde cible
+    ask cible [ detecter-et-defendre attaquant ]
+  ]
 end
 
 ;; Humains qu'un zombie peut voir et attaquer dans ce rayon : seulement ceux en sortie
@@ -74,17 +76,9 @@ end
 ;; 100 graines) et la strategie de ravitaillement n'avait presque plus d'effet sur le risque.
 ;; Un infecte qui rentre peut encore se transformer a la colonie : le zombie apparait sur place,
 ;; puis ne s'en prend qu'aux humains qui sortent.
+;; Les zombies ne reperent pas les humains infectes : ils ne les poursuivent ni ne les attaquent.
 to-report proies-visibles [ rayon ]
-  report (humains in-radius rayon) with [ mission != "colonie" ]
-end
-
-;; Predation (appelee par detecter-et-defendre, it2_B, quand l'humain attaque est tue) : comme le
-;; loup de Wolf Sheep Predation qui gagne de l'energie en mangeant, le zombie gagne
-;; gain-attaque-zombie ticks de vie (son age recule, sans descendre sous 0).
-;; Le zombie vit donc plus longtemps quand les proies sont nombreuses : c'est le couplage
-;; proie-predateur qui manquait (avant, la duree de vie ne dependait pas des humains).
-to zombie-se-nourrir
-  set age-zombie max (list 0 (age-zombie - gain-attaque-zombie))
+  report (humains in-radius rayon) with [ mission != "colonie" and etat != "infecte" ]
 end
 
 ;; Meme vitesse et memes proies ; seul le passage autour des obstacles change (it3_A).
@@ -102,7 +96,7 @@ end
 
 ;; Parametres fixes du zombie, regroupes ici pour etre modifies (ou mis en slider) au meme endroit
 to-report vitesse-zombie     ;; patchs par tick (un humain fait 1 patch par tick)
-  report reglage-vitesse-zombie   ;; 0.5, fixee par setup (appliquer-parametres-zombies, it3_B)
+  report reglage-vitesse-zombie   ;; 1.25, fixee par setup (appliquer-parametres-zombies, it3_B)
 end
 
 to-report distance-contact   ;; distance d'attaque, en patchs

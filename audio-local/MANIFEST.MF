@@ -1,0 +1,5 @@
+Manifest-Version: 1.0
+Extension-Name: audio-local
+Class-Manager: AudioLocal
+NetLogo-Extension-API-Version: 7.0
+
