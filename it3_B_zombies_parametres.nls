@@ -55,3 +55,6 @@ end
 ;; Resultats (BILAN_IT3_B.md, mesures avec la duree de vie) : vitesse 0.5, portee 3, duree de vie 480 ticks.
 ;; Seule la duree de vie de 240 ticks echouait au critere de persistance des zombies.
 ;; Avec le contournement de la partie A, aucun zombie immobile aux trois vitesses.
+;; Depuis le 11 decembre (zombies eternels, horde) : vitesse 1.25, portee 3. Un humain fait 1 patch
+;; par tick sur neighbors4 : a 1.25 le zombie le rattrape dans toutes les directions, et rejoint une
+;; alerte de horde a 5 patches en 4 ticks (alerte de 12 ticks). Chiffres : results/it3_B_zombies_eternels.csv.

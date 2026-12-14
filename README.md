@@ -107,7 +107,7 @@ Les variables communes (`globals`, `*-own`) sont dans le fichier principal : tou
   | Humains à 720 ticks (± IC 95 %) | 88,2 ± 1,1 | **85,0 ± 1,0** | 81,7 ± 1,2 |
   | Zombies à 720 ticks | 23,4 | 24,2 | 25,4 |
 
-  Invariants vrais, aucune extinction, aucun zombie immobile ; il reste des zombies dans toutes les simulations. La vitesse a le plus d'effet (7 humains d'écart entre 0,25 et 1,25), la portée 6,5 entre 2 et 5. Le choix de 1,25 reste à justifier (Amandine).
+  Invariants vrais, aucune extinction, aucun zombie immobile ; il reste des zombies dans toutes les simulations. La vitesse a le plus d'effet (7 humains d'écart entre 0,25 et 1,25), la portée 6,5 entre 2 et 5. Choix de 1,25 (Amandine) : un humain avance d'1 patch par tick en ligne droite (`neighbors4`), donc le zombie est plus rapide dans toutes les directions et la poursuite a un sens ; un zombie alerté à 5 patches rejoint la horde en 4 ticks, avant la fin de l'alerte (10 ticks à 0,5, jamais à 0,25) ; le modèle reste viable. 1,25 est la seule valeur testée au-dessus de 1 : ce n'est pas un optimum.
 - **Rayon de repérage du groupe adaptatif (4B)** : expérience `it4-B-rayon` (rayons 0, 1, 2, 3, 5, 8 et 12, graines 1 à 100 pour chacun, 700 simulations). Le rayon est la variable globale `reglage-rayon-reperage`, égale à `portee-detection` après `setup`.
 - **Reproductibilité** : chaque test et chaque expérience fixe sa graine. `tester-it1` et les simulations de `tester-it2` utilisent les graines 1 à 20, les scénarios d'attaque et d'infection de `tester-it2` repartent de `graine-scenarios` (1), et les expériences BehaviorSpace utilisent le numéro de simulation (`random-seed behaviorspace-run-number`). Deux lancements donnent exactement la même sortie.
 

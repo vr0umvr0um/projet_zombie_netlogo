@@ -40,8 +40,8 @@ globals [
 ;; seuil-immobile ticks, sans proie au contact (un zombie qui attaque reste sur place, ce n'est pas
 ;; un blocage). Proposition de REPARTITION_IT3.md (position inchangee depuis 24 ticks = 1 jour),
 ;; elargie a un rayon d'un patch : un zombie coince qui tourne et avance de 0,5 dans sa case, ou
-;; qui fait des allers-retours entre deux cases, est compte. Un zombie qui erre (0,5 patch par
-;; tick, petits virages) sort de ce rayon en 2 ou 3 ticks. A confirmer avec la partie A.
+;; qui fait des allers-retours entre deux cases, est compte. Un zombie qui erre (1,25 patch par
+;; tick depuis le 11 decembre, petits virages) sort de ce rayon des le premier tick. A confirmer avec la partie A.
 to-report seuil-immobile
   report 24
 end
@@ -261,7 +261,7 @@ to afficher-criteres-it3 [ resultats reference ]
     (item 0 reference = item 1 reference and item 1 reference > 0)
     " (" item 0 reference " lignes identiques sur " item 1 reference ")"
     ifelse-value (item 2 reference = "") [ "" ] [ (word " ; " item 2 reference) ])
-  print "5. vitesse et portee des zombies fixees et justifiees : a verifier (partie B) ; zombies eternels, sans duree de vie."
+  print "5. vitesse (1.25) et portee (3) des zombies fixees et justifiees (partie B, BILAN_IT3_B.md) ; zombies eternels, sans duree de vie."
   print "6. tester-it2 (sans obstacle) : a relancer a part, ses criteres doivent rester vrais."
 end
 

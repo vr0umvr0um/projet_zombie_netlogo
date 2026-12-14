@@ -55,6 +55,8 @@ par défaut dans le modèle de cette branche.
 C'est un contournement local, sans recherche de chemin : il ne garantit pas de sortir de
 chaque labyrinthe ou d'atteindre une proie derrière un mur en U. L'ordre des essais privilégie
 la droite en cas d'égalité. Les résultats portent sur les scénarios testés et les 20 graines.
-La vitesse reste à 0,5 patch par tick ; toute augmentation doit faire recontrôler le passage
-entre les cases. Les nouveaux réglages et balayages de la partie B restent à faire.
+La vitesse était alors de 0,5 patch par tick ; toute augmentation devait faire recontrôler le passage
+entre les cases. Elle est passée à 1,25 le 11 décembre : le passage a été recontrôlé, `tester-it3`
+ne trouve aucun zombie sur un obstacle ni hors carte, et `tests/it3_A_verification.xml` vérifie
+le pas à la vitesse courante (`vitesse-zombie`). Les nouveaux réglages et balayages de la partie B restent à faire.
 Les anciennes figures ne sont pas recalculées ici : elles décrivent l'ancien mouvement.
