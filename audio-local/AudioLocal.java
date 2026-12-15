@@ -3,8 +3,12 @@ import org.nlogo.core.Syntax;
 import org.nlogo.core.SyntaxJ;
 import java.io.File;
 import java.net.URI;
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.Clip;
+import javax.sound.sampled.LineEvent;
 
-// Petit pont local : NetLogo lance le lecteur audio fourni avec macOS.
+// Petit pont local : le son passe par Java, fourni avec NetLogo sur tous les systemes.
 public class AudioLocal extends DefaultClassManager {
   public void load(PrimitiveManager primitives) {
     primitives.addPrimitive("jouer", new Jouer());
@@ -19,11 +23,13 @@ public class AudioLocal extends DefaultClassManager {
         String chemin = contexte.attachCurrentDirectory(args[0].getString());
         File fichier = chemin.startsWith("file:") ? new File(new URI(chemin)) : new File(chemin);
         if (!fichier.isFile()) throw new Exception("Fichier audio introuvable : " + fichier);
-        if (!new File("/usr/bin/afplay").isFile()) throw new Exception("Ce lecteur local necessite macOS.");
-        // Aucun shell ; le chemin reste un argument, et la simulation continue.
-        new ProcessBuilder("/usr/bin/afplay", fichier.getAbsolutePath())
-          .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-          .redirectError(ProcessBuilder.Redirect.INHERIT).start();
+        Clip clip = AudioSystem.getClip();
+        clip.addLineListener(e -> { if (e.getType() == LineEvent.Type.STOP) clip.close(); });
+        try (AudioInputStream son = AudioSystem.getAudioInputStream(fichier)) {
+          clip.open(son);
+        }
+        // start() rend la main tout de suite : la simulation continue pendant le son.
+        clip.start();
       } catch (Exception e) {
         throw new ExtensionException("Lecture audio : " + e.getMessage());
       }
