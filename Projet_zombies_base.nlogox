@@ -164,8 +164,7 @@ to go-visuel
 end
 ]]></code>
   <widgets>
-
-    <view x="365" wrappingAllowedX="false" y="10" frameRate="30.0" minPycor="-16" height="599" showTickCounter="true" patchSize="18.0" fontSize="12" wrappingAllowedY="false" width="599" tickCounterLabel="ticks" maxPycor="16" updateMode="1" maxPxcor="16" minPxcor="-16" />
+    <view x="365" wrappingAllowedX="false" y="10" frameRate="30.0" minPycor="-16" height="599" showTickCounter="true" patchSize="18.0" fontSize="12" wrappingAllowedY="false" width="599" tickCounterLabel="ticks" maxPycor="16" updateMode="1" maxPxcor="16" minPxcor="-16"></view>
     <button x="10" y="20" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="100" display="Initialisation">setup</button>
     <button x="10" y="70" height="40" disableUntilTicks="false" forever="true" kind="Observer" width="101" display="Simulation">go-visuel</button>
     <button x="10" y="475" height="35" disableUntilTicks="false" forever="true" kind="Observer" width="80" display="Test it1">tester-it1-pas</button>
@@ -179,9 +178,9 @@ end
     <monitor x="980" precision="0" y="220" height="60" fontSize="11" width="190" display="Sorties de groupe">nb-departs-groupes</monitor>
     <monitor x="1180" precision="0" y="220" height="60" fontSize="11" width="190" display="Retours infectes">nb-retours-infectes</monitor>
     <chooser x="10" y="120" height="60" variable="strategie" current="0" width="150" display="strategie">
-      <choice type="string" value="individuelle" />
-      <choice type="string" value="groupe fixe" />
-      <choice type="string" value="groupe adaptatif" />
+      <choice type="string" value="individuelle"></choice>
+      <choice type="string" value="groupe fixe"></choice>
+      <choice type="string" value="groupe adaptatif"></choice>
     </chooser>
     <monitor x="167" precision="3" y="25" height="60" fontSize="11" width="175" display="Proportion de survivants">proportion-survivants</monitor>
     <monitor x="167" precision="0" y="109" height="60" fontSize="11" width="175" display="Humains vivants">nb-humains-vivants</monitor>
@@ -192,90 +191,265 @@ end
     <monitor x="10" precision="0" y="270" height="60" fontSize="11" width="150" display="Morts (infection)">nb-morts-infection</monitor>
     <monitor x="10" precision="0" y="340" height="60" fontSize="11" width="150" display="Morts (attaque)">nb-morts-attaque</monitor>
     <monitor x="10" precision="0" y="410" height="60" fontSize="11" width="150" display="Morts (famine)">nb-morts-famine</monitor>
-    <slider x="365" step="10" y="625" max="300" width="290" display="nb-humains" height="50" min="10" direction="Horizontal" default="100.0" variable="nb-humains" />
-    <slider x="670" step="5" y="625" max="100" width="290" display="nb-zombies" height="50" min="0" direction="Horizontal" default="20.0" variable="nb-zombies" />
-    <slider x="365" step="1" y="685" max="8" width="290" display="nb-colonies" height="50" min="1" direction="Horizontal" default="4.0" variable="nb-colonies" />
-    <slider x="670" step="1" y="685" max="30" width="290" display="nb-points-ravitaillement" height="50" min="1" direction="Horizontal" default="16.0" variable="nb-points-ravitaillement" />
-    <slider x="365" step="5" y="745" max="100" width="290" display="nb-obstacles" height="50" min="0" direction="Horizontal" default="30.0" variable="nb-obstacles" />
-    <slider x="670" step="10" y="745" max="500" width="290" display="stock-initial-colonie" height="50" min="0" direction="Horizontal" default="100.0" variable="stock-initial-colonie" />
-    <slider x="365" step="10" y="805" max="500" width="290" display="stock-initial-point" height="50" min="0" direction="Horizontal" default="150.0" variable="stock-initial-point" />
-    <slider x="670" step="0.01" y="805" max="1" width="290" display="regeneration-point" height="50" min="0" direction="Horizontal" default="0.5" variable="regeneration-point" />
-    <slider x="365" step="5" y="865" max="500" width="290" display="s-min" height="50" min="0" direction="Horizontal" default="80.0" variable="s-min" />
-    <slider x="670" step="1" y="865" max="50" width="290" display="capacite-transport" height="50" min="1" direction="Horizontal" default="50.0" variable="capacite-transport" />
-    <slider x="365" step="0.5" y="925" max="10" width="290" display="portee-detection" height="50" min="0.5" direction="Horizontal" default="3.0" variable="portee-detection" />
-    <slider x="670" step="0.05" y="925" max="1" width="290" display="proba-infection" height="50" min="0" direction="Horizontal" default="0.5" variable="proba-infection" />
-    <slider x="365" step="0.025" y="985" max="1" width="290" display="proba-defense" height="50" min="0" direction="Horizontal" default="0.125" variable="proba-defense" />
-    <slider x="670" step="1" y="985" max="240" width="290" display="delai-transformation" height="50" min="1" direction="Horizontal" default="48.0" variable="delai-transformation" units="ticks" />
-    <slider x="365" step="0.05" y="1045" max="1" width="290" display="proba-mort-infection" height="50" min="0" direction="Horizontal" default="0.3" variable="proba-mort-infection" />
-    <slider x="365" step="0.05" y="1105" max="5" width="290" display="consommation-jour" height="50" min="0" direction="Horizontal" default="0.25" variable="consommation-jour" />
-    <slider x="670" step="0.005" y="1045" max="0.2" width="290" display="taux-naissance" height="50" min="0" direction="Horizontal" default="0.01" variable="taux-naissance" />
-    <slider x="365" step="10" y="1165" max="500" width="290" display="seuil-naissance" height="50" min="0" direction="Horizontal" default="80.0" variable="seuil-naissance" />
-    <slider x="670" step="1" y="1105" max="20" width="290" display="taille-groupe" height="50" min="1" direction="Horizontal" default="5.0" variable="taille-groupe" />
-    <slider x="365" step="0.025" y="1225" max="1" width="290" display="proba-mort-attaque" height="50" min="0" direction="Horizontal" default="0.1" variable="proba-mort-attaque" />
+    <slider x="365" step="10" y="625" max="300" width="290" display="nb-humains" height="50" min="10" direction="Horizontal" default="100.0" variable="nb-humains"></slider>
+    <slider x="670" step="5" y="625" max="100" width="290" display="nb-zombies" height="50" min="0" direction="Horizontal" default="20.0" variable="nb-zombies"></slider>
+    <slider x="365" step="1" y="685" max="8" width="290" display="nb-colonies" height="50" min="1" direction="Horizontal" default="4.0" variable="nb-colonies"></slider>
+    <slider x="670" step="1" y="685" max="30" width="290" display="nb-points-ravitaillement" height="50" min="1" direction="Horizontal" default="16.0" variable="nb-points-ravitaillement"></slider>
+    <slider x="365" step="5" y="745" max="100" width="290" display="nb-obstacles" height="50" min="0" direction="Horizontal" default="30.0" variable="nb-obstacles"></slider>
+    <slider x="670" step="10" y="745" max="500" width="290" display="stock-initial-colonie" height="50" min="0" direction="Horizontal" default="100.0" variable="stock-initial-colonie"></slider>
+    <slider x="365" step="10" y="805" max="500" width="290" display="stock-initial-point" height="50" min="0" direction="Horizontal" default="150.0" variable="stock-initial-point"></slider>
+    <slider x="670" step="0.01" y="805" max="1" width="290" display="regeneration-point" height="50" min="0" direction="Horizontal" default="0.5" variable="regeneration-point"></slider>
+    <slider x="365" step="5" y="865" max="500" width="290" display="s-min" height="50" min="0" direction="Horizontal" default="80.0" variable="s-min"></slider>
+    <slider x="670" step="1" y="865" max="50" width="290" display="capacite-transport" height="50" min="1" direction="Horizontal" default="50.0" variable="capacite-transport"></slider>
+    <slider x="365" step="0.5" y="925" max="10" width="290" display="portee-detection" height="50" min="0.5" direction="Horizontal" default="3.0" variable="portee-detection"></slider>
+    <slider x="670" step="0.05" y="925" max="1" width="290" display="proba-infection" height="50" min="0" direction="Horizontal" default="0.5" variable="proba-infection"></slider>
+    <slider x="365" step="0.025" y="985" max="1" width="290" display="proba-defense" height="50" min="0" direction="Horizontal" default="0.125" variable="proba-defense"></slider>
+    <slider x="670" step="1" y="985" max="240" width="290" display="delai-transformation" height="50" min="1" direction="Horizontal" default="48.0" variable="delai-transformation" units="ticks"></slider>
+    <slider x="365" step="0.05" y="1045" max="1" width="290" display="proba-mort-infection" height="50" min="0" direction="Horizontal" default="0.3" variable="proba-mort-infection"></slider>
+    <slider x="365" step="0.05" y="1105" max="5" width="290" display="consommation-jour" height="50" min="0" direction="Horizontal" default="0.25" variable="consommation-jour"></slider>
+    <slider x="670" step="0.005" y="1045" max="0.2" width="290" display="taux-naissance" height="50" min="0" direction="Horizontal" default="0.01" variable="taux-naissance"></slider>
+    <slider x="365" step="10" y="1165" max="500" width="290" display="seuil-naissance" height="50" min="0" direction="Horizontal" default="80.0" variable="seuil-naissance"></slider>
+    <slider x="670" step="1" y="1105" max="20" width="290" display="taille-groupe" height="50" min="1" direction="Horizontal" default="5.0" variable="taille-groupe"></slider>
+    <slider x="365" step="0.025" y="1225" max="1" width="290" display="proba-mort-attaque" height="50" min="0" direction="Horizontal" default="0.1" variable="proba-mort-attaque"></slider>
     <plot x="15" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="Effectifs" y="520" xMin="0.0" height="320" legend="true" xMax="10.0" yMin="0.0" width="340" xAxis="Temps (ticks)" display="Humains et zombies (proie-predateur)">
-      <setup />
-      <update />
+      <setup></setup>
+      <update></update>
       <pen interval="1.0" mode="0" display="humains" color="-13345367" legend="true">
-        <setup />
+        <setup></setup>
         <update>plot nb-humains-vivants</update>
       </pen>
       <pen interval="1.0" mode="0" display="zombies" color="-2674135" legend="true">
-        <setup />
+        <setup></setup>
         <update>plot count zombies</update>
       </pen>
       <pen interval="1.0" mode="0" display="infectes" color="-955883" legend="true">
-        <setup />
+        <setup></setup>
         <update>plot nb-infectes</update>
       </pen>
     </plot>
     <plot x="15" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="Nourriture" y="850" xMin="0.0" height="190" legend="true" xMax="10.0" yMin="0.0" width="340" xAxis="Temps (ticks)" display="Stocks de nourriture">
-      <setup />
-      <update />
+      <setup></setup>
+      <update></update>
       <pen interval="1.0" mode="0" display="colonies" color="-10899396" legend="true">
-        <setup />
+        <setup></setup>
         <update>plot stock-total-colonies</update>
       </pen>
       <pen interval="1.0" mode="0" display="points" color="-955883" legend="true">
-        <setup />
+        <setup></setup>
         <update>plot stock-total-points</update>
       </pen>
     </plot>
+  </widgets>
+  <info># Projet colonies / zombies
 
-
-
-
-</widgets>
-
-  <info># Projet colonies / zombies - TP5
+Soumia El Ghoumari, Amandine Antout, Vanessa Antivackis. Module SMASE, Le Mans Université.
 
 ## Question
 
-Quelle strategie de ravitaillement (individuelle, groupe fixe, groupe adaptatif) influence la proportion de survivants apres 30 jours (720 ticks), dans plusieurs colonies ?
+Quelle stratégie de ravitaillement (individuelle, groupe fixe, groupe adaptatif) influence la proportion de survivants après 30 jours (720 ticks), dans plusieurs colonies ?
 
-## Modele
+Notre hypothèse de départ est la suivante "le groupe protège mieux pendant les sorties, mais il peut ramener plus d'infectés dans la colonie".
 
-- Agents : humains, zombies, colonies. Patches : points de ravitaillement, obstacles.
-- Proie-predateur : nourriture = herbe, humains = proies, zombies = predateurs.
-- 1 tick = 1 heure. 1 patch = distance parcourue par un humain en 1 tick.
+## Modèle
+
+Le modèle suit un schéma proie-prédateur. La nourriture joue le rôle de l'herbe, les humains celui des proies, les zombies celui des prédateurs.
+
+### Unités
+
+- 1 tick = 1 heure, donc 720 ticks = 30 jours.
+- 1 patch = distance parcourue par un humain en 1 tick.
+- La carte fait 33 x 33 patches et ses bords sont fermés.
+
+### Environnement et colonies
+
+- 16 points de ravitaillement ont un stock limité, qui se régénère de 0,5 unité par tick.
+- 30 obstacles bloquent le passage des humains et des zombies.
+- 4 colonies abritent 25 humains chacune et partagent un stock de nourriture. Une fois par jour, chaque humain présent consomme 0,25 unité. S'il n'y a plus assez de nourriture, il meurt de famine.
+- Une fois par jour, une colonie dont le stock dépasse le seuil de naissance a 1 % de chances d'avoir une naissance.
+
+### Humains
+
+- Quand le stock de la colonie passe sous s-min (le seuil minimum de nourriture), une sortie peut partir. Une colonie n'a qu'une sortie en cours à la fois.
+- L'humain vise le point le plus proche qui rapporte plus que le trajet ne coûte. Il emporte sa ration, consomme 1 unité par pas et revient par le même chemin.
+- Au départ, il réserve la quantité qu'il pourra prendre, pour que deux humains ne comptent pas sur le même stock.
+- Un humain infecté meurt (30 %) ou devient un zombie (70 %) au bout de 48 heures.
+
+### Zombies
+
+Un zombie applique la première règle possible, dans cet ordre :
+
+1. attaquer un humain au contact ;
+2. poursuivre un humain à moins de 3 patches ;
+3. rejoindre une alerte de horde; une attaque prévient les zombies à moins de 5 patches, pendant 12 ticks ;
+4. suivre le bruit d'un tir ;
+5. errer/se déplacer librement dans l'environnement.
+
+Il ne voit que les humains en sortie et non infectés.
+La colonie protège ses habitants.
+Il ne meurt que si un humain réussit à se défendre.
+
+### Déroulement d'une attaque
+
+1. L'humain se défend avec une probabilité de 0,125. S'il réussit, le zombie est détruit.
+2. Sinon, il est tué avec une probabilité de 0,1.
+3. Sinon, il est infecté avec une probabilité de 0,5.
+
+En groupe, chaque membre au contact tente sa chance. Avec k défenseurs, la défense réussit avec la probabilité 1 - (1 - 0,125)^k, soit 49 % pour un groupe de 5 au lieu de 12,5 % pour un humain seul.
+
+### Ordre des actions dans un tick
+
+1. Le bruit diminue et les points de ravitaillement se régénèrent.
+2. Les humains agissent.
+3. Les zombies agissent.
+4. Les indicateurs sont mesurés.
+5. Une fois par jour : repas, famine et naissances.
+
+Les zombies agissent après les humains. Ils réagissent donc à la position des humains dans le tick en cours, et pas à celle du tick précédent.
+Dans chaque groupe d'agents, NetLogo tire l'ordre au hasard, ce qui évite d'avantager toujours les mêmes.
+
+## Stratégies comparées
+
+- **Individuelle** : un humain part seul.
+- **Groupe fixe** : 5 humains tirés au hasard partent, collectent et reviennent ensemble. Si la colonie ne peut pas nourrir un groupe de 5, la taille est réduite.
+- **Groupe adaptatif** : la taille vaut 1 plus le nombre de zombies repérés à moins de 3 patches de la colonie, avec un maximum de 5.
+
+Pour les trois stratégies, un départ doit laisser à la colonie une journée de nourriture pour ceux qui restent. Sans cette règle, un groupe de 5 pouvait vider le stock et toute la colonie mourait de faim.
 
 ## Lecture de la carte
 
-- Maison : colonie. Etiquette : nombre d'humains de la colonie (presents et en sortie), infectes entre parentheses, puis stock. Bleu quand le stock atteint s-min, bleu fonce en dessous, noir a zero, gris sans habitant.
-- Les humains presents a la colonie sont caches (ils sont comptes dans l'etiquette) ; seuls les humains en sortie sont visibles : bleu ciel (sains), orange (infectes). La somme des etiquettes est egale au moniteur "Humains vivants".
-- La colonie protege ses habitants : un zombie ne voit et n'attaque que les humains en sortie (TP5 : l'humain se defend pendant son deplacement).
-- Zombies : violet, meme taille que les humains.
-- Patches : vert (ravitaillement, plus sombre quand le stock baisse, noir vide), gris (obstacle).
+- Maison : colonie. L'étiquette donne le nombre d'humains (présents et en sortie), les infectés entre parenthèses, puis le stock. Elle est bleue quand le stock atteint s-min, bleu foncé en dessous, noire à zéro, grise sans habitant.
+- Humains : seuls ceux en sortie sont visibles, en bleu ciel (sains) ou en orange (infectés). Un groupe se déplace sur une seule case, on ne voit donc qu'une silhouette.
+- Zombies : verts, rouges quand ils rejoignent une alerte de horde.
+- Points de ravitaillement : caisse à base verte quand le stock atteint la moitié du maximum, orange en dessous, grise à zéro.
+- Obstacles : rochers gris.
 
-## Parametres (valeurs provisoires, a fixer par essais)
+## Utilisation
 
+1. Choisir la stratégie et régler les curseurs.
+2. Cliquer sur « Initialisation », puis sur « Simulation ». La simulation s'arrête au jour 30.
+3. Les boutons « Test it1 » à « Test it4 » lancent les vérifications. Elles durent quelques minutes.
 
+## Paramètres
 
-## Etat d'avancement
+```text
+Paramètre                                    Valeur                Origine
+------------------------------------------   -------------------   -----------------------------
+nb-humains, nb-zombies, nb-colonies          100, 20, 4            TP5
+nb-points-ravitaillement                     16                    essais
+nb-obstacles                                 30                    essais
+stock-initial-colonie, stock-initial-point   100, 150              essais
+regeneration-point                           0,5 par tick          essais
+s-min, seuil-naissance                       80, 80                essais
+capacite-transport                           50                    essais
+consommation-jour                            0,25                  essais
+taux-naissance                               0,01                  population stable sans zombie
+portee-detection                             3 patches             balayage de 2 à 5
+vitesse des zombies                          1,25 patch par tick   balayage de 0,25 à 1,25
+proba-defense                                0,125                 balayage de 0 à 0,5
+proba-infection, proba-mort-attaque          0,5 et 0,1            choix de l'équipe
+proba-mort-infection, delai-transformation   0,3 et 48 ticks       choix de l'équipe
+taille-groupe                                5                     choix de l'équipe
+```
 
-Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites sont a rediger par l'equipe.
+**Vitesse des zombies.** À 1,25, un zombie est plus rapide qu'un humain, donc la poursuite a un sens. Il peut aussi rejoindre une alerte à 5 patches avant qu'elle n'expire. C'est la seule valeur testée au-dessus de 1, ce n'est donc pas un optimum.
 
-## Hypotheses et limites
+**Probabilité de défense.** À 0,125, les zombies passent en moyenne de 20 à 24 en stratégie individuelle. La menace reste présente jusqu'au bout. L'équilibre se situe vers 0,2. Au-dessus, les zombies reculent.
 
+**Sensibilité.** Nous avons fait varier les curseurs un par un, avec 100 simulations par valeur, en stratégie individuelle. Les curseurs qui changent le plus le nombre de survivants (85,0 par défaut) sont :
+
+```text
+Curseur                    Valeur basse   Valeur haute
+------------------------   ------------   ------------
+capacite-transport         25 : 50,6      75 : 91,6
+consommation-jour          0,125 : 93,3   0,5 : 65,7
+proba-mort-attaque         0 : 88,5       0,3 : 74,1
+nb-points-ravitaillement   8 : 76,3       24 : 87,7
+nb-zombies                 0 : 100,8      40 : 80,4
+```
+
+Dans ces essais, la nourriture pèse donc au moins autant que le nombre de zombies. Le nombre d'obstacles a peu d'effet.
+
+## Vérification
+
+- Les tests des itérations 1 à 4 passent, sur 20 graines chacun.
+- Des invariants sont contrôlés pendant les simulations tels que les stocks positifs, humains et zombies conservés, aucun zombie sur un obstacle, aucune infection sans zombie. Ils sont vrais dans toutes les expériences.
+- Sans zombie, la population reste stable. Environ 101 humains au jour 30 pour 100 au départ.
+- Avec une taille de groupe de 1, le groupe fixe redonne les résultats de la stratégie individuelle.
+- Les graines sont fixées. Deux lancements donnent le même résultat.
+
+## Résultats
+
+100 simulations par stratégie, avec 20 zombies et 30 obstacles. Moyennes au jour 30, avec l'intervalle de confiance à 95 % quand il est indiqué.
+
+```text
+Indicateur                          Individuelle   Groupe fixe   Groupe adaptatif
+---------------------------------   ------------   -----------   ----------------
+Survivants (%)                      85,0 ± 1,0     90,7 ± 1,8    86,2 ± 1,4
+Zombies                             24,2 ± 0,7     11,4 ± 0,8    20,5 ± 0,8
+Humains transformés en zombies      8,9            5,5           8,6
+Morts par attaque                   3,1            2,0           2,8
+Morts par infection                 4,0            2,4           3,3
+Morts de famine                     0,15           0,47          0,26
+Retours qui ramènent un infecté     67 %           15 %          55 %
+Nourriture nette par humain parti   35,2           15,2          33,9
+```
+
+Par rapport à la stratégie individuelle, le groupe fixe garde 5,7 points de survivants en plus (± 1,8) et le groupe adaptatif 1,3 point (± 1,2).
+
+## Discussion
+
+**Le groupe fixe donne le plus de survivants.** La défense collective détruit plus de zombies : il en reste 11 au jour 30, contre 24 en stratégie individuelle. Moins de zombies, c'est aussi moins d'infections pour les sorties suivantes.
+
+**Il coûte plus cher en nourriture.** Le groupe fait sortir 57 humains en moyenne, contre 24, et chacun rapporte deux fois moins. Le résultat est aussi plus variable : de 47 à 100 survivants selon la simulation, contre 58 à 94 en individuel.
+
+**Le groupe adaptatif change peu de choses avec nos réglages.** Il ne repère les zombies qu'à 3 patches de la colonie, alors que les attaques ont lieu pendant les sorties, donc aussi plus loin. Quand ce rayon passe à 12, il atteint 91,2 % de survivants et se rapproche du groupe fixe.
+
+**Notre hypothèse n'est confirmée qu'en partie.** Le groupe protège mieux. En revanche, il ne ramène pas plus d'infectés. En moyenne 8 par simulation, contre 14 en individuel.
+
+## Hypothèses et limites
+
+### Hypothèses
+
+- Le zombie n'a pas besoin de nourriture et ne meurt pas de vieillesse.
+- Le nombre de zombies n'augmente que par la transformation d'humains infectés.
+- La colonie est un abri. On n'y est donc jamais attaqué.
+- Les zombies ignorent les humains déjà infectés.
+
+### Écarts avec le TP5
+
+- L'humain choisit le point le plus proche qui est rentable, et pas le plus proche dont le stock est positif. Sinon, certaines sorties coûtaient plus qu'elles ne rapportaient.
+- Les zombies n'ont pas de durée de vie maximale.
+- L'appel à la horde et l'attraction par le bruit ont été ajoutés.
+- L'itération 5 (données Covid-19, calibration, validation) a été abandonnée.
+
+### Limites
+
+- Le modèle est fictif et n'est comparé à aucune donnée réelle. Les paramètres viennent d'essais et de balayages.
+- Les stratégies n'ont été comparées qu'avec une probabilité de défense de 0,125 et une taille de groupe maximale de 5.
+- Le résultat dépend de la règle qui laisse une journée de nourriture à la colonie.
+- 30 jours sont courts pour observer un effet démographique. De ce fait, il y a très peu de naissances.
+
+## Conclusion
+
+Avec nos réglages, la stratégie de ravitaillement influence la survie. Le groupe fixe garde le plus d'humains en vie (90,7 % contre 85,0 % en individuel), au prix de sorties moins rentables. Pour aller plus loin, il faudrait comparer les stratégies avec d'autres probabilités de défense et d'autres tailles de groupe, puis confronter le modèle à des données réelles.
+
+## Répartition du travail
+
+À chaque itération, le travail était partagé en trois parties, une par fichier.
+
+- **Soumia (A)** : environnement et colonies, comportement des zombies, contournement des obstacles, groupe fixe, visuels, bruit et son.
+- **Amandine (B)** : sorties des humains, infection et défense, paramètres des zombies, groupe adaptatif, appel à la horde.
+- **Vanessa (C)** : indicateurs, tests, invariants, défense collective, comparaison des stratégies, corrections d'harmonisation.
+
+## Bibliographie
+
+- Almeida, J. E., Kokkinogenis, Z., Rossetti, R. J. F. (2013). *NetLogo Implementation of an Evacuation Scenario*. [arXiv:1303.4695](https://arxiv.org/abs/1303.4695)
+- Ball, M. D. (2010). [*Infectious Disease Model*](https://www.personal.kent.edu/~mdball/Infectious_Disease_Model.htm) et [*Zombies in NetLogo*](https://www.personal.kent.edu/~mdball/zombies.htm). Kent State University.
+- Büyükkınacı, M., İnal, A. (2017). [*The Walking Dead Agent Based Modelling in NetLogo*](https://github.com/MuhammedBuyukkinaci/The-Walking-Dead-Agent-Based-Modelling-In-NetLogo). GitHub.
+- Forster, M. (réal.) (2013). *World War Z* (film). Paramount Pictures.
+- Macal, C. M. (2018). [*Tutorial on Agent-Based Modeling and Simulation: ABM Design for the Zombie Apocalypse*](https://www.researchgate.net/publication/330876104_TUTORIAL_ON_AGENT-BASED_MODELING_AND_SIMULATION_ABM_DESIGN_FOR_THE_ZOMBIE_APOCALYPSE). Winter Simulation Conference, p. 207-221.
+- Troost, C. et al. (2023). [*How to keep it adequate: A protocol for ensuring validity in agent-based simulation*](https://www.sciencedirect.com/science/article/pii/S1364815222002596). Environmental Modelling and Software, 159.
+- Wilensky, U. (1997). *NetLogo Wolf Sheep Predation model*. CCL, Northwestern University, Evanston.
 </info>
   <turtleShapes>
     <shape name="default" rotatable="true" editableColorIndex="0">
@@ -408,6 +582,83 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
       <line endX="195" startY="105" marked="false" color="255" endY="60" startX="150"></line>
       <line endX="105" startY="105" marked="false" color="255" endY="60" startX="150"></line>
     </shape>
+    <shape name="caisse-faible" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="10" y="258"></point>
+        <point x="45" y="231"></point>
+        <point x="254" y="231"></point>
+        <point x="290" y="258"></point>
+        <point x="254" y="287"></point>
+        <point x="45" y="287"></point>
+      </polygon>
+      <rectangle endX="252" startY="147" marked="false" color="-1957221377" endY="262" startX="48" filled="true"></rectangle>
+      <rectangle endX="240" startY="158" marked="false" color="1278288127" endY="227" startX="60" filled="true"></rectangle>
+      <circle x="174" y="112" marked="false" color="-701420801" diameter="43" filled="true"></circle>
+      <polygon color="998648319" filled="true" marked="false">
+        <point x="195" y="113"></point>
+        <point x="201" y="96"></point>
+        <point x="222" y="92"></point>
+        <point x="211" y="109"></point>
+      </polygon>
+      <rectangle endX="252" startY="178" marked="false" color="-1317716737" endY="196" startX="48" filled="true"></rectangle>
+      <rectangle endX="252" startY="210" marked="false" color="-1317716737" endY="228" startX="48" filled="true"></rectangle>
+      <rectangle endX="252" startY="242" marked="false" color="-1317716737" endY="260" startX="48" filled="true"></rectangle>
+      <rectangle endX="58" startY="142" marked="false" color="-1957221377" endY="264" startX="44" filled="true"></rectangle>
+      <rectangle endX="256" startY="142" marked="false" color="-1957221377" endY="264" startX="242" filled="true"></rectangle>
+    </shape>
+    <shape name="caisse-pleine" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="10" y="258"></point>
+        <point x="45" y="231"></point>
+        <point x="254" y="231"></point>
+        <point x="290" y="258"></point>
+        <point x="254" y="287"></point>
+        <point x="45" y="287"></point>
+      </polygon>
+      <rectangle endX="252" startY="147" marked="false" color="-1957221377" endY="262" startX="48" filled="true"></rectangle>
+      <rectangle endX="240" startY="158" marked="false" color="1278288127" endY="227" startX="60" filled="true"></rectangle>
+      <polygon color="-355161345" filled="true" marked="false">
+        <point x="92" y="150"></point>
+        <point x="85" y="125"></point>
+        <point x="94" y="89"></point>
+        <point x="113" y="65"></point>
+        <point x="104" y="48"></point>
+        <point x="147" y="48"></point>
+        <point x="138" y="65"></point>
+        <point x="158" y="92"></point>
+        <point x="166" y="126"></point>
+        <point x="158" y="150"></point>
+      </polygon>
+      <circle x="174" y="112" marked="false" color="-701420801" diameter="43" filled="true"></circle>
+      <polygon color="998648319" filled="true" marked="false">
+        <point x="195" y="113"></point>
+        <point x="201" y="96"></point>
+        <point x="222" y="92"></point>
+        <point x="211" y="109"></point>
+      </polygon>
+      <rectangle endX="252" startY="178" marked="false" color="-1317716737" endY="196" startX="48" filled="true"></rectangle>
+      <rectangle endX="252" startY="210" marked="false" color="-1317716737" endY="228" startX="48" filled="true"></rectangle>
+      <rectangle endX="252" startY="242" marked="false" color="-1317716737" endY="260" startX="48" filled="true"></rectangle>
+      <rectangle endX="58" startY="142" marked="false" color="-1957221377" endY="264" startX="44" filled="true"></rectangle>
+      <rectangle endX="256" startY="142" marked="false" color="-1957221377" endY="264" startX="242" filled="true"></rectangle>
+    </shape>
+    <shape name="caisse-vide" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="10" y="258"></point>
+        <point x="45" y="231"></point>
+        <point x="254" y="231"></point>
+        <point x="290" y="258"></point>
+        <point x="254" y="287"></point>
+        <point x="45" y="287"></point>
+      </polygon>
+      <rectangle endX="252" startY="147" marked="false" color="-1957221377" endY="262" startX="48" filled="true"></rectangle>
+      <rectangle endX="240" startY="158" marked="false" color="1278288127" endY="227" startX="60" filled="true"></rectangle>
+      <rectangle endX="252" startY="178" marked="false" color="-1317716737" endY="196" startX="48" filled="true"></rectangle>
+      <rectangle endX="252" startY="210" marked="false" color="-1317716737" endY="228" startX="48" filled="true"></rectangle>
+      <rectangle endX="252" startY="242" marked="false" color="-1317716737" endY="260" startX="48" filled="true"></rectangle>
+      <rectangle endX="58" startY="142" marked="false" color="-1957221377" endY="264" startX="44" filled="true"></rectangle>
+      <rectangle endX="256" startY="142" marked="false" color="-1957221377" endY="264" startX="242" filled="true"></rectangle>
+    </shape>
     <shape name="car" rotatable="false" editableColorIndex="0">
       <polygon color="-1920102913" filled="true" marked="true">
         <point x="300" y="180"></point>
@@ -447,6 +698,63 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
     <shape name="circle 2" rotatable="false" editableColorIndex="0">
       <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
       <circle x="30" y="30" marked="false" color="255" diameter="240" filled="true"></circle>
+    </shape>
+    <shape name="colonie-visuelle" rotatable="false" editableColorIndex="0">
+      <rectangle endX="228" startY="108" marked="true" color="-1920102913" endY="258" startX="72" filled="true"></rectangle>
+      <polygon color="808728575" filled="true" marked="false">
+        <point x="53" y="112"></point>
+        <point x="150" y="32"></point>
+        <point x="247" y="112"></point>
+      </polygon>
+      <rectangle endX="169" startY="195" marked="false" color="-807673345" endY="258" startX="133" filled="true"></rectangle>
+      <rectangle endX="118" startY="141" marked="false" color="-807673345" endY="169" startX="93" filled="true"></rectangle>
+      <rectangle endX="210" startY="141" marked="false" color="-807673345" endY="169" startX="185" filled="true"></rectangle>
+      <polygon color="808728575" filled="true" marked="false">
+        <point x="10" y="212"></point>
+        <point x="18" y="200"></point>
+        <point x="26" y="212"></point>
+        <point x="26" y="271"></point>
+        <point x="10" y="271"></point>
+      </polygon>
+      <polygon color="808728575" filled="true" marked="false">
+        <point x="34" y="212"></point>
+        <point x="42" y="200"></point>
+        <point x="50" y="212"></point>
+        <point x="50" y="271"></point>
+        <point x="34" y="271"></point>
+      </polygon>
+      <polygon color="808728575" filled="true" marked="false">
+        <point x="58" y="212"></point>
+        <point x="66" y="200"></point>
+        <point x="74" y="212"></point>
+        <point x="74" y="271"></point>
+        <point x="58" y="271"></point>
+      </polygon>
+      <polygon color="808728575" filled="true" marked="false">
+        <point x="234" y="212"></point>
+        <point x="242" y="200"></point>
+        <point x="250" y="212"></point>
+        <point x="250" y="271"></point>
+        <point x="234" y="271"></point>
+      </polygon>
+      <polygon color="808728575" filled="true" marked="false">
+        <point x="258" y="212"></point>
+        <point x="266" y="200"></point>
+        <point x="274" y="212"></point>
+        <point x="274" y="271"></point>
+        <point x="258" y="271"></point>
+      </polygon>
+      <polygon color="808728575" filled="true" marked="false">
+        <point x="282" y="212"></point>
+        <point x="290" y="200"></point>
+        <point x="298" y="212"></point>
+        <point x="298" y="271"></point>
+        <point x="282" y="271"></point>
+      </polygon>
+      <rectangle endX="75" startY="225" marked="false" color="808728575" endY="235" startX="10" filled="true"></rectangle>
+      <rectangle endX="75" startY="251" marked="false" color="808728575" endY="261" startX="10" filled="true"></rectangle>
+      <rectangle endX="297" startY="225" marked="false" color="808728575" endY="235" startX="227" filled="true"></rectangle>
+      <rectangle endX="297" startY="251" marked="false" color="808728575" endY="261" startX="227" filled="true"></rectangle>
     </shape>
     <shape name="cow" rotatable="false" editableColorIndex="0">
       <polygon color="-1920102913" filled="true" marked="true">
@@ -635,6 +943,7 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
         <point x="135" y="240"></point>
       </polygon>
     </shape>
+    <shape name="forme-invisible" rotatable="false" editableColorIndex="0"></shape>
     <shape name="house" rotatable="false" editableColorIndex="0">
       <rectangle endX="255" startY="120" marked="true" color="-1920102913" endY="285" startX="45" filled="true"></rectangle>
       <rectangle endX="180" startY="210" marked="false" color="255" endY="285" startX="120" filled="true"></rectangle>
@@ -644,6 +953,24 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
         <point x="285" y="120"></point>
       </polygon>
       <line endX="270" startY="120" marked="false" color="255" endY="120" startX="30"></line>
+    </shape>
+    <shape name="humain-arme-visuel" rotatable="false" editableColorIndex="0">
+      <circle x="104" y="10" marked="true" color="-1920102913" diameter="72" filled="true"></circle>
+      <rectangle endX="171" startY="88" marked="true" color="-1920102913" endY="206" startX="103" filled="true"></rectangle>
+      <rectangle endX="131" startY="193" marked="true" color="-1920102913" endY="288" startX="103" filled="true"></rectangle>
+      <rectangle endX="171" startY="193" marked="true" color="-1920102913" endY="288" startX="143" filled="true"></rectangle>
+      <rectangle endX="103" startY="98" marked="true" color="-1920102913" endY="198" startX="76" filled="true"></rectangle>
+      <rectangle endX="247" startY="98" marked="true" color="-1920102913" endY="125" startX="169" filled="true"></rectangle>
+      <rectangle endX="292" startY="83" marked="false" color="808728575" endY="107" startX="232" filled="true"></rectangle>
+      <rectangle endX="251" startY="105" marked="false" color="808728575" endY="135" startX="232" filled="true"></rectangle>
+    </shape>
+    <shape name="humain-visuel" rotatable="false" editableColorIndex="0">
+      <circle x="104" y="10" marked="true" color="-1920102913" diameter="72" filled="true"></circle>
+      <rectangle endX="171" startY="88" marked="true" color="-1920102913" endY="206" startX="103" filled="true"></rectangle>
+      <rectangle endX="131" startY="193" marked="true" color="-1920102913" endY="288" startX="103" filled="true"></rectangle>
+      <rectangle endX="171" startY="193" marked="true" color="-1920102913" endY="288" startX="143" filled="true"></rectangle>
+      <rectangle endX="103" startY="98" marked="true" color="-1920102913" endY="198" startX="76" filled="true"></rectangle>
+      <rectangle endX="198" startY="98" marked="true" color="-1920102913" endY="198" startX="171" filled="true"></rectangle>
     </shape>
     <shape name="leaf" rotatable="false" editableColorIndex="0">
       <polygon color="-1920102913" filled="true" marked="true">
@@ -702,6 +1029,10 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
     </shape>
     <shape name="line half" rotatable="true" editableColorIndex="0">
       <line endX="150" startY="0" marked="true" color="-1920102913" endY="150" startX="150"></line>
+    </shape>
+    <shape name="onde-bruit" rotatable="false" editableColorIndex="0">
+      <circle x="25" y="25" marked="true" color="-1920102913" diameter="250" filled="false"></circle>
+      <circle x="85" y="85" marked="true" color="-1920102913" diameter="130" filled="false"></circle>
     </shape>
     <shape name="pentagon" rotatable="false" editableColorIndex="0">
       <polygon color="-1920102913" filled="true" marked="true">
@@ -791,6 +1122,43 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
         <point x="150" y="15"></point>
         <point x="180" y="45"></point>
         <point x="165" y="90"></point>
+      </polygon>
+    </shape>
+    <shape name="rocher-visuel" rotatable="false" editableColorIndex="0">
+      <polygon color="1886878975" filled="true" marked="true">
+        <point x="25" y="245"></point>
+        <point x="18" y="157"></point>
+        <point x="72" y="76"></point>
+        <point x="144" y="42"></point>
+        <point x="228" y="83"></point>
+        <point x="281" y="169"></point>
+        <point x="261" y="262"></point>
+        <point x="122" y="279"></point>
+      </polygon>
+      <polygon color="-1380665857" filled="true" marked="false">
+        <point x="18" y="157"></point>
+        <point x="72" y="76"></point>
+        <point x="144" y="42"></point>
+        <point x="157" y="155"></point>
+        <point x="82" y="184"></point>
+      </polygon>
+      <polygon color="-1885889793" filled="true" marked="false">
+        <point x="144" y="42"></point>
+        <point x="228" y="83"></point>
+        <point x="281" y="169"></point>
+        <point x="157" y="155"></point>
+      </polygon>
+      <polygon color="1297439743" filled="true" marked="false">
+        <point x="157" y="155"></point>
+        <point x="281" y="169"></point>
+        <point x="261" y="262"></point>
+        <point x="122" y="279"></point>
+      </polygon>
+      <polygon color="2004845567" filled="true" marked="false">
+        <point x="25" y="245"></point>
+        <point x="82" y="184"></point>
+        <point x="157" y="155"></point>
+        <point x="122" y="279"></point>
       </polygon>
     </shape>
     <shape name="sheep" rotatable="false" editableColorIndex="15">
@@ -1085,17 +1453,44 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
         <point x="225" y="270"></point>
       </polygon>
     </shape>
-  <shape name="humain-visuel" rotatable="false" editableColorIndex="0"><circle x="104" y="10" diameter="72" color="-1920102913" filled="true" marked="true" /><rectangle startX="103" startY="88" endX="171" endY="206" color="-1920102913" filled="true" marked="true" /><rectangle startX="103" startY="193" endX="131" endY="288" color="-1920102913" filled="true" marked="true" /><rectangle startX="143" startY="193" endX="171" endY="288" color="-1920102913" filled="true" marked="true" /><rectangle startX="76" startY="98" endX="103" endY="198" color="-1920102913" filled="true" marked="true" /><rectangle startX="171" startY="98" endX="198" endY="198" color="-1920102913" filled="true" marked="true" /></shape>
-<shape name="humain-arme-visuel" rotatable="false" editableColorIndex="0"><circle x="104" y="10" diameter="72" color="-1920102913" filled="true" marked="true" /><rectangle startX="103" startY="88" endX="171" endY="206" color="-1920102913" filled="true" marked="true" /><rectangle startX="103" startY="193" endX="131" endY="288" color="-1920102913" filled="true" marked="true" /><rectangle startX="143" startY="193" endX="171" endY="288" color="-1920102913" filled="true" marked="true" /><rectangle startX="76" startY="98" endX="103" endY="198" color="-1920102913" filled="true" marked="true" /><rectangle startX="169" startY="98" endX="247" endY="125" color="-1920102913" filled="true" marked="true" /><rectangle startX="232" startY="83" endX="292" endY="107" color="808728575" filled="true" marked="false" /><rectangle startX="232" startY="105" endX="251" endY="135" color="808728575" filled="true" marked="false" /></shape>
-<shape name="zombie-visuel" rotatable="false" editableColorIndex="0"><circle x="133" y="18" diameter="70" color="-1920102913" filled="true" marked="true" /><polygon color="-1920102913" filled="true" marked="true"><point x="113" y="95" /><point x="177" y="105" /><point x="151" y="196" /><point x="94" y="196" /></polygon><polygon color="-1920102913" filled="true" marked="true"><point x="101" y="184" /><point x="130" y="197" /><point x="108" y="240" /><point x="88" y="287" /><point x="57" y="287" /><point x="78" y="233" /></polygon><polygon color="-1920102913" filled="true" marked="true"><point x="129" y="191" /><point x="153" y="192" /><point x="172" y="234" /><point x="208" y="269" /><point x="188" y="292" /><point x="144" y="251" /></polygon><polygon color="-1920102913" filled="true" marked="true"><point x="166" y="103" /><point x="267" y="107" /><point x="267" y="132" /><point x="155" y="130" /></polygon><polygon color="-1920102913" filled="true" marked="true"><point x="119" y="132" /><point x="246" y="149" /><point x="243" y="173" /><point x="110" y="159" /></polygon></shape>
-<shape name="colonie-visuelle" rotatable="false" editableColorIndex="0"><rectangle startX="72" startY="108" endX="228" endY="258" color="-1920102913" filled="true" marked="true" /><polygon color="808728575" filled="true" marked="false"><point x="53" y="112" /><point x="150" y="32" /><point x="247" y="112" /></polygon><rectangle startX="133" startY="195" endX="169" endY="258" color="-807673345" filled="true" marked="false" /><rectangle startX="93" startY="141" endX="118" endY="169" color="-807673345" filled="true" marked="false" /><rectangle startX="185" startY="141" endX="210" endY="169" color="-807673345" filled="true" marked="false" /><polygon color="808728575" filled="true" marked="false"><point x="10" y="212" /><point x="18" y="200" /><point x="26" y="212" /><point x="26" y="271" /><point x="10" y="271" /></polygon><polygon color="808728575" filled="true" marked="false"><point x="34" y="212" /><point x="42" y="200" /><point x="50" y="212" /><point x="50" y="271" /><point x="34" y="271" /></polygon><polygon color="808728575" filled="true" marked="false"><point x="58" y="212" /><point x="66" y="200" /><point x="74" y="212" /><point x="74" y="271" /><point x="58" y="271" /></polygon><polygon color="808728575" filled="true" marked="false"><point x="234" y="212" /><point x="242" y="200" /><point x="250" y="212" /><point x="250" y="271" /><point x="234" y="271" /></polygon><polygon color="808728575" filled="true" marked="false"><point x="258" y="212" /><point x="266" y="200" /><point x="274" y="212" /><point x="274" y="271" /><point x="258" y="271" /></polygon><polygon color="808728575" filled="true" marked="false"><point x="282" y="212" /><point x="290" y="200" /><point x="298" y="212" /><point x="298" y="271" /><point x="282" y="271" /></polygon><rectangle startX="10" startY="225" endX="75" endY="235" color="808728575" filled="true" marked="false" /><rectangle startX="10" startY="251" endX="75" endY="261" color="808728575" filled="true" marked="false" /><rectangle startX="227" startY="225" endX="297" endY="235" color="808728575" filled="true" marked="false" /><rectangle startX="227" startY="251" endX="297" endY="261" color="808728575" filled="true" marked="false" /></shape>
-<shape name="caisse-pleine" rotatable="false" editableColorIndex="0"><polygon color="-1920102913" filled="true" marked="true"><point x="10" y="258" /><point x="45" y="231" /><point x="254" y="231" /><point x="290" y="258" /><point x="254" y="287" /><point x="45" y="287" /></polygon><rectangle startX="48" startY="147" endX="252" endY="262" color="-1957221377" filled="true" marked="false" /><rectangle startX="60" startY="158" endX="240" endY="227" color="1278288127" filled="true" marked="false" /><polygon color="-355161345" filled="true" marked="false"><point x="92" y="150" /><point x="85" y="125" /><point x="94" y="89" /><point x="113" y="65" /><point x="104" y="48" /><point x="147" y="48" /><point x="138" y="65" /><point x="158" y="92" /><point x="166" y="126" /><point x="158" y="150" /></polygon><circle x="174" y="112" diameter="43" color="-701420801" filled="true" marked="false" /><polygon color="998648319" filled="true" marked="false"><point x="195" y="113" /><point x="201" y="96" /><point x="222" y="92" /><point x="211" y="109" /></polygon><rectangle startX="48" startY="178" endX="252" endY="196" color="-1317716737" filled="true" marked="false" /><rectangle startX="48" startY="210" endX="252" endY="228" color="-1317716737" filled="true" marked="false" /><rectangle startX="48" startY="242" endX="252" endY="260" color="-1317716737" filled="true" marked="false" /><rectangle startX="44" startY="142" endX="58" endY="264" color="-1957221377" filled="true" marked="false" /><rectangle startX="242" startY="142" endX="256" endY="264" color="-1957221377" filled="true" marked="false" /></shape>
-<shape name="caisse-faible" rotatable="false" editableColorIndex="0"><polygon color="-1920102913" filled="true" marked="true"><point x="10" y="258" /><point x="45" y="231" /><point x="254" y="231" /><point x="290" y="258" /><point x="254" y="287" /><point x="45" y="287" /></polygon><rectangle startX="48" startY="147" endX="252" endY="262" color="-1957221377" filled="true" marked="false" /><rectangle startX="60" startY="158" endX="240" endY="227" color="1278288127" filled="true" marked="false" /><circle x="174" y="112" diameter="43" color="-701420801" filled="true" marked="false" /><polygon color="998648319" filled="true" marked="false"><point x="195" y="113" /><point x="201" y="96" /><point x="222" y="92" /><point x="211" y="109" /></polygon><rectangle startX="48" startY="178" endX="252" endY="196" color="-1317716737" filled="true" marked="false" /><rectangle startX="48" startY="210" endX="252" endY="228" color="-1317716737" filled="true" marked="false" /><rectangle startX="48" startY="242" endX="252" endY="260" color="-1317716737" filled="true" marked="false" /><rectangle startX="44" startY="142" endX="58" endY="264" color="-1957221377" filled="true" marked="false" /><rectangle startX="242" startY="142" endX="256" endY="264" color="-1957221377" filled="true" marked="false" /></shape>
-<shape name="caisse-vide" rotatable="false" editableColorIndex="0"><polygon color="-1920102913" filled="true" marked="true"><point x="10" y="258" /><point x="45" y="231" /><point x="254" y="231" /><point x="290" y="258" /><point x="254" y="287" /><point x="45" y="287" /></polygon><rectangle startX="48" startY="147" endX="252" endY="262" color="-1957221377" filled="true" marked="false" /><rectangle startX="60" startY="158" endX="240" endY="227" color="1278288127" filled="true" marked="false" /><rectangle startX="48" startY="178" endX="252" endY="196" color="-1317716737" filled="true" marked="false" /><rectangle startX="48" startY="210" endX="252" endY="228" color="-1317716737" filled="true" marked="false" /><rectangle startX="48" startY="242" endX="252" endY="260" color="-1317716737" filled="true" marked="false" /><rectangle startX="44" startY="142" endX="58" endY="264" color="-1957221377" filled="true" marked="false" /><rectangle startX="242" startY="142" endX="256" endY="264" color="-1957221377" filled="true" marked="false" /></shape>
-  <shape name="rocher-visuel" rotatable="false" editableColorIndex="0"><polygon color="1886878975" filled="true" marked="true"><point x="25" y="245" /><point x="18" y="157" /><point x="72" y="76" /><point x="144" y="42" /><point x="228" y="83" /><point x="281" y="169" /><point x="261" y="262" /><point x="122" y="279" /></polygon><polygon color="-1380665857" filled="true" marked="false"><point x="18" y="157" /><point x="72" y="76" /><point x="144" y="42" /><point x="157" y="155" /><point x="82" y="184" /></polygon><polygon color="-1885889793" filled="true" marked="false"><point x="144" y="42" /><point x="228" y="83" /><point x="281" y="169" /><point x="157" y="155" /></polygon><polygon color="1297439743" filled="true" marked="false"><point x="157" y="155" /><point x="281" y="169" /><point x="261" y="262" /><point x="122" y="279" /></polygon><polygon color="2004845567" filled="true" marked="false"><point x="25" y="245" /><point x="82" y="184" /><point x="157" y="155" /><point x="122" y="279" /></polygon></shape>
-  <shape name="forme-invisible" rotatable="false" editableColorIndex="0"></shape>
-<shape name="onde-bruit" rotatable="false" editableColorIndex="0"><circle color="-1920102913" filled="false" marked="true" x="25" y="25" diameter="250"/><circle color="-1920102913" filled="false" marked="true" x="85" y="85" diameter="130"/></shape>
-</turtleShapes>
+    <shape name="zombie-visuel" rotatable="false" editableColorIndex="0">
+      <circle x="133" y="18" marked="true" color="-1920102913" diameter="70" filled="true"></circle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="113" y="95"></point>
+        <point x="177" y="105"></point>
+        <point x="151" y="196"></point>
+        <point x="94" y="196"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="101" y="184"></point>
+        <point x="130" y="197"></point>
+        <point x="108" y="240"></point>
+        <point x="88" y="287"></point>
+        <point x="57" y="287"></point>
+        <point x="78" y="233"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="129" y="191"></point>
+        <point x="153" y="192"></point>
+        <point x="172" y="234"></point>
+        <point x="208" y="269"></point>
+        <point x="188" y="292"></point>
+        <point x="144" y="251"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="166" y="103"></point>
+        <point x="267" y="107"></point>
+        <point x="267" y="132"></point>
+        <point x="155" y="130"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="119" y="132"></point>
+        <point x="246" y="149"></point>
+        <point x="243" y="173"></point>
+        <point x="110" y="159"></point>
+      </polygon>
+    </shape>
+  </turtleShapes>
   <linkShapes>
     <shape name="default" curviness="0.0">
       <lines>
@@ -1120,6 +1515,7 @@ Iterations 1 et 2 terminees. Les sections Parametres et Hypotheses et limites so
       </indicator>
     </shape>
   </linkShapes>
+  <previewCommands>setup repeat 75 [ go ]</previewCommands>
   <experiments>
     <experiment name="it1-stabilite" repetitions="20" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="720">
       <setup>random-seed behaviorspace-run-number
@@ -1579,5 +1975,4 @@ set reglage-rayon-reperage item floor ((behaviorspace-run-number - 1) / 100) [0 
       </constants>
     </experiment>
   </experiments>
-  <previewCommands>setup repeat 75 [ go ]</previewCommands>
 </model>
